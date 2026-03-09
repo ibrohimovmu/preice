@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precise - International Education Platform</title>
+    <link rel="stylesheet" href="/static/style.css?v=35">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body style="font-family: 'Outfit', sans-serif;">
+    <div class="bg-mesh"></div>
+
+    <nav
+        style="display: flex; justify-content: space-between; padding: 20px 48px; border-bottom: 1px solid var(--border); background: rgba(10,10,25,0.7); backdrop-filter: blur(25px); position: sticky; top: 0; z-index: 1000;">
+        <div
+            style="font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 12px; letter-spacing: -0.5px;">
+            <div class="sidebar-logo-icon"
+                style="background: linear-gradient(135deg, var(--primary), var(--primary-light));">P</div>
+            Precise<span style="color: var(--primary);">.</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <a href="#" onclick="showInfo('privacy')" class="nav-link"
+                style="color:var(--text-secondary);text-decoration:none;font-size:14px;font-weight:500;">Xavfsizlik</a>
+            <a href="auth.html" class="btn btn-ghost"
+                style="padding:9px 18px;font-size:13px;-webkit-tap-highlight-color:transparent;outline:none;">Kirish</a>
+            <a href="auth.html" class="btn btn-primary"
+                style="padding:9px 18px;font-size:13px;box-shadow:0 6px 14px rgba(124,58,237,0.3);-webkit-tap-highlight-color:transparent;outline:none;">Boshlash</a>
+        </div>
+    </nav>
+
+    <header
+        style="padding: 140px 48px 100px; text-align: center; max-width: 1200px; margin: 0 auto; position: relative;">
+        <div class="badge badge-primary animate-fadeIn"
+            style="margin-bottom: 32px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;">
+            Global Ed-Tech Standard 🌍
+        </div>
+        <h1 class="animate-fadeIn"
+            style="font-size: 80px; font-weight: 800; line-height: 1; margin-bottom: 24px; letter-spacing: -3px; background: linear-gradient(to bottom, #fff, #999); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+            Kelajak Ta'limi <br>
+            <span
+                style="background: linear-gradient(135deg, #A855F7, #6366F1); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Precise</span>
+            Bilan.
+        </h1>
+        <p class="animate-fadeIn"
+            style="font-size: 22px; color: var(--text-secondary); margin-bottom: 48px; max-width: 700px; margin-inline: auto; line-height: 1.6; font-weight: 300;">
+            Professional ta'lim ekotizimi: Sun'iy intellekt, xavfsiz WebRTC video darslar va xalqaro standartdagi
+            interaktiv vositalar.
+        </p>
+        <div class="animate-fadeIn mobile-btns" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="https://t.me/FlowSafeGarant_bot" target="_blank" class="btn btn-primary"
+                style="padding:11px 22px;font-size:14px;font-weight:600;border-radius:10px;text-decoration:none;-webkit-tap-highlight-color:transparent;outline:none;">
+                👨‍🏫 O'qituvchilar uchun
+            </a>
+            <a href="auth.html" class="btn btn-ghost"
+                style="padding:11px 22px;font-size:14px;font-weight:600;border-radius:10px;text-decoration:none;-webkit-tap-highlight-color:transparent;outline:none;">
+                🎓 O'quvchilar uchun
+            </a>
+        </div>
+    </header>
+
+    <section style="padding: 100px 48px; max-width: 1300px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 80px;">
+            <h2 style="font-size: 42px; font-weight: 800; margin-bottom: 20px;">Platforma Imkoniyatlari</h2>
+            <div style="width: 60px; height: 4px; background: var(--primary); margin: 0 auto; border-radius: 2px;">
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div class="glass-card feature-card" onclick="showFeature('baraban')"
+                style="padding: 40px; cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                <div class="feature-icon" style="font-size: 48px; margin-bottom: 24px;">🎡</div>
+                <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 16px;">Interaktiv Baraban</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6; font-size: 15px;">Xalqaro o'yin metodikasi
+                    asosida o'quvchilarni jalb qilish va AI yordamida dinamik savollar yaratish.</p>
+                <div style="margin-top: 24px; font-size: 13px; color: var(--primary); font-weight: 600;">Batafsil
+                    ma'lumot &rarr;</div>
+            </div>
+
+            <div class="glass-card feature-card" onclick="showFeature('webrtc')"
+                style="padding: 40px; cursor: pointer;">
+                <div class="feature-icon" style="font-size: 48px; margin-bottom: 24px;">📹</div>
+                <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 16px;">WebRTC Video Connect</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6; font-size: 15px;">End-to-end shifrlangan
+                    yuqori sifatli video muloqot, ekran ulashish va masofaviy boshqaruv tizimi.</p>
+                <div style="margin-top: 24px; font-size: 13px; color: var(--primary); font-weight: 600;">Batafsil
+                    ma'lumot &rarr;</div>
+            </div>
+
+            <div class="glass-card feature-card" onclick="showFeature('ai')" style="padding: 40px; cursor: pointer;">
+                <div class="feature-icon" style="font-size: 48px; margin-bottom: 24px;">🤖</div>
+                <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 16px;">Enterprise AI Agent</h3>
+                <p style="color: var(--text-secondary); line-height: 1.6; font-size: 15px;">Darslarni
+                    avtomatlashtirilgan tahlil qilish, GPT-4o yordamida individual o'quv rejalarini shakllantirish.</p>
+                <div style="margin-top: 24px; font-size: 13px; color: var(--primary); font-weight: 600;">Batafsil
+                    ma'lumot &rarr;</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal for Info/Support -->
+    <div id="infoModal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); backdrop-filter:blur(10px); z-index:2000; align-items:center; justify-content:center; padding: 20px;">
+        <div class="glass-card"
+            style="max-width: 600px; width:100%; padding: 48px; position:relative; animation: slideUp 0.4s ease-out;">
+            <button onclick="closeModal()"
+                style="position:absolute; top:24px; right:24px; background:none; border:none; color:#fff; font-size:32px; cursor:pointer;">&times;</button>
+            <div id="modalContent"></div>
+            <div style="margin-top: 40px;">
+                <a href="#" onclick="checkAuth(event)" class="btn btn-primary"
+                    style="width:100%; justify-content:center;">To'liq imkoniyatlardan foydalanish</a>
+            </div>
+        </div>
+    </div>
+
+    <footer style="padding: 100px 48px; background: rgba(10,10,25,0.9); border-top: 1px solid var(--border);">
+        <div
+            style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center;">
+            <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 16px;">Professional Qo'llab-quvvatlash</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 40px; font-size: 17px; max-width: 500px;">Precise
+                platformasi xavfsizlik va xalqaro miqyosdagi ta'lim sifatini birinchi o'ringa qo'yadi.</p>
+
+            <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-bottom: 60px;">
+                <a href="#" onclick="showInfo('support')" class="btn btn-primary" style="padding: 14px 40px;">Global
+                    Support</a>
+                <a href="#" onclick="showInfo('privacy')" class="btn btn-ghost" style="padding: 14px 40px;">Maxfiylik
+                    Siyosati</a>
+            </div>
+
+            <div
+                style="font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); width: 100%; padding-top: 40px;">
+                &copy; 2026 Precise Education Technologies. Barcha huquqlar himoyalangan.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function checkAuth(e) {
+            if (e) e.preventDefault();
+            const token = localStorage.getItem('precise_token');
+            window.location.href = token ? 'dashboard.html' : 'auth.html';
+        }
+
+        function showFeature(type) {
+            let content = '';
+            if (type === 'baraban') content = `<h3>🎢 Interaktiv Baraban</h3><p>O'zbekiston va xalqaro metodikalarni birlashtirgan holda, dars davomida o'quvchilarni tasodifiy tahlil qilish vositasi. AI integratsiyasi orqali har bir aylanishda bilim darajasiga mos savollar beradi.</p>`;
+            if (type === 'webrtc') content = `<h3>📹 WebRTC Video Dars</h3><p>Eng ilg'or muloqot texnologiyalari orqali kechikishlarsiz video qo'ng'iroqlar. Xavfsizlik bo'yicha global standartlarga javob beruvchi end-to-end shifrlash qo'llanilgan.</p>`;
+            if (type === 'ai') content = `<h3>🤖 AI Dars Generatori</h3><p>Groq va GPT-4 texnologiyalari yordamida o'qituvchi ishini 70%ga avtomatlashtiradi. Dars rejalari, imtihon materiallari va kreativ savollar bir necha soniyada tayyor bo'ladi.</p>`;
+
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('infoModal').style.display = 'flex';
+        }
+
+        function showInfo(topic) {
+            let content = '';
+            if (topic === 'privacy') content = `<h3>🛡️ Maxfiylik Siyosati</h3><p>Biz foydalanuvchilarning ma'lumotlarini GDPR va xalqaro xavfsizlik talablari darajasida himoya qilamiz. Hamma ma'lumotlar shifrlangan holatda saqlanadi va uchinchi shaxslarga berilmaydi.</p>`;
+            if (topic === 'support') content = `<h3>📞 Mijozlarni Qo'llab-quvvatlash</h3><p>Agar sizda savollar yoki texnik muammolar bo'lsa, bizning global jamoamiz 24/7 rejimida yordamga tayyor. Telegram bot yoki platforma ichidagi chat orqali biz bilan bog'laning.</p>`;
+
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('infoModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('infoModal').style.display = 'none';
+        }
+
+        window.onclick = function (event) {
+            let modal = document.getElementById('infoModal');
+            if (event.target == modal) closeModal();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLOWFILM | COSMOS NAVIGATOR</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --space-bg: #02050a;
+            --accent: #ffcc00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: var(--space-bg);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ☄️ COMET INTRO CANVAS */
+        #intro-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: #000;
+        }
+
+        #intro-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron';
+            font-size: 3rem;
+            letter-spacing: 15px;
+            color: #fff;
+            text-shadow: 0 0 30px #fff;
+            opacity: 0;
+            z-index: 1000;
+            pointer-events: none;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* 🪐 UNIVERSE CONTAINER */
+        #universe {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #0a101f 0%, #02050a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        /* ✨ STARS BACKDROP */
+        #stars-container {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle var(--d) infinite alternate;
+        }
+
+        @keyframes twinkle {
+            from {
+                opacity: 0.2;
+            }
+
+            to {
+                opacity: 0.8;
+            }
+        }
+
+        /* ☀️ CENTRAL HUB (SUN / SEARCH) */
+        .sun {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #fff 0%, var(--accent) 30%, transparent 70%);
+            border-radius: 50%;
+            box-shadow: 0 0 100px var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            cursor: pointer;
+            transition: 0.5s;
+        }
+
+        .sun:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 150px var(--accent);
+        }
+
+        .sun i {
+            font-size: 2.5rem;
+            color: #000;
+        }
+
+        /* 🛰️ PLANETARY ORBITS */
+        .orbit {
+            position: absolute;
+            border: 1px border-style: dashed;
+            border-color: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            animation: rotate linear infinite;
+        }
+
+        .planet-wrap {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .planet {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 15px rgba(0, 0, 0, 0.8);
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .planet-label {
+            font-family: 'Orbitron';
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 🔍 ZOOM OVERLAY (MOVIE VIEW) */
+        #content-layer {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 500;
+            display: none;
+            opacity: 0;
+            transition: 0.5s;
+            padding: 50px;
+            overflow-y: auto;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            padding: 12px 25px;
+            background: var(--accent);
+            color: #000;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Orbitron';
+            z-index: 1001;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* 🎬 MOVIE GRID */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .movie-card {
+            background: #111;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.4s;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+
+        .movie-card .info {
+            padding: 15px;
+        }
+
+        /* ☄️ COMET ANIMATION HINT (for code-ref) */
+    </style>
+</head>
+
+<body>
+
+    <!-- 1. INTRO LAYER -->
+    <canvas id="intro-canvas"></canvas>
+    <div id="intro-text">FLOWFILM: IBROHIMOV</div>
+
+    <!-- 2. MAIN UNIVERSE -->
+    <div id="universe">
+        <div id="stars-container"></div>
+
+        <div class="sun" onclick="toggleSearch()"><i class="fas fa-search"></i></div>
+
+        <!-- ORBITS CREATED DYNAMICALLY BY JS -->
+    </div>
+
+    <!-- 3. CONTENT LAYER -->
+    <div id="content-layer">
+        <div class="back-btn" onclick="zoomOut()"><i class="fas fa-chevron-left"></i> ORQAGA</div>
+        <h1 id="category-title"
+            style="font-family: 'Orbitron'; font-size: 3rem; text-align: center; color: var(--accent);"></h1>
+        <div class="movie-grid" id="movie-grid"></div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('intro-canvas');
+        const ctx = canvas.getContext('2d');
+        const introText = document.getElementById('intro-text');
+        const universe = document.getElementById('universe');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // --- PHASE 1: COMET INTRO ---
+        let comet = { x: -100, y: canvas.height * 0.3, vx: 25, vy: 5, size: 4 };
+        let particles = [];
+
+        function animateIntro() {
+            ctx.fillStyle = 'rgba(0,0,0,0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw comet trail
+            for (let i = 0; i < 15; i++) {
+                ctx.beginPath();
+                ctx.arc(comet.x - i * 5, comet.y - i * 1, comet.size - i * 0.2, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,204,0, ${1 - i / 15})`;
+                ctx.fill();
+            }
+
+            comet.x += comet.vx;
+            comet.y += comet.vy;
+
+            if (comet.x > canvas.width * 0.4 && comet.x < canvas.width * 0.6) {
+                introText.style.opacity = '1';
+                introText.style.transition = '2s opacity';
+            }
+
+            if (comet.x < canvas.width + 200) {
+                requestAnimationFrame(animateIntro);
+            } else {
+                setTimeout(() => {
+                    canvas.style.opacity = '0';
+                    canvas.style.transition = '2s opacity';
+                    introText.style.opacity = '0';
+                    setTimeout(() => {
+                        canvas.remove();
+                        introText.remove();
+                        universe.style.opacity = '1';
+                        initUniverse();
+                    }, 2000);
+                }, 1500);
+            }
+        }
+
+        // --- PHASE 2: UNIVERSE SETUP ---
+        const genres = [
+            { name: "Jangari", color: "#ff4d4d", dist: 160, size: 35, speed: 20 },
+            { name: "Ilmiy", color: "#4da6ff", dist: 240, size: 45, speed: 35 },
+            { name: "Sarguzasht", color: "#4dff88", dist: 330, size: 40, speed: 45 },
+            { name: "Komediya", color: "#ffff4d", dist: 420, size: 38, speed: 60 },
+            { name: "Seriallar", color: "#e64dff", dist: 520, size: 55, speed: 80, ring: true }
+        ];
+
+        function initUniverse() {
+            const starsContainer = document.getElementById('stars-container');
+            for (let i = 0; i < 200; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                s.style.left = Math.random() * 100 + '%';
+                s.style.top = Math.random() * 100 + '%';
+                const size = Math.random() * 2 + 1;
+                s.style.width = size + 'px';
+                s.style.height = size + 'px';
+                s.style.setProperty('--d', (Math.random() * 2 + 1) + 's');
+                starsContainer.appendChild(s);
+            }
+
+            genres.forEach((g, i) => {
+                const orbit = document.createElement('div');
+                orbit.className = 'orbit';
+                const size = g.dist * 2;
+                orbit.style.width = size + 'px';
+                orbit.style.height = size + 'px';
+                orbit.style.animationDuration = g.speed + 's';
+
+                const wrap = document.createElement('div');
+                wrap.className = 'planet-wrap';
+                wrap.onclick = (e) => { e.stopPropagation(); zoomIn(g); };
+
+                const p = document.createElement('div');
+                p.className = 'planet';
+                p.style.width = g.size + 'px';
+                p.style.height = g.size + 'px';
+                p.style.background = `radial-gradient(circle at 30% 30%, ${g.color} 0%, #000 100%)`;
+                p.style.boxShadow = `0 0 20px ${g.color}44`;
+                if (g.ring) p.style.border = '4px solid rgba(255,255,255,0.2)';
+
+                const label = document.createElement('div');
+                label.className = 'planet-label';
+                label.innerText = g.name;
+
+                wrap.appendChild(p);
+                wrap.appendChild(label);
+                orbit.appendChild(wrap);
+                universe.appendChild(orbit);
+            });
+        }
+
+        // --- PHASE 3: ZOOM LOGIC ---
+        function zoomIn(genre) {
+            // Find the planet element to animate
+            const wraps = document.querySelectorAll('.planet-wrap');
+            let targetWrap;
+            wraps.forEach(w => { if (w.innerText.includes(genre.name)) targetWrap = w; });
+
+            const planet = targetWrap.querySelector('.planet');
+
+            // 🛑 STOP ORBITS
+            document.querySelectorAll('.orbit').forEach(o => o.style.animationPlayState = 'paused');
+
+            // 🚀 ZOOM EFFECT
+            planet.style.transform = 'scale(50)';
+            planet.style.zIndex = '1000';
+            document.body.style.overflow = 'hidden';
+
+            setTimeout(async () => {
+                const layer = document.getElementById('content-layer');
+                document.getElementById('category-title').innerText = genre.name;
+                layer.style.display = 'block';
+                setTimeout(() => layer.style.opacity = '1', 50);
+
+                // Fetch Movies 🍿
+                loadMovies(genre.name);
+            }, 800);
+        }
+
+        function zoomOut() {
+            const layer = document.getElementById('content-layer');
+            layer.style.opacity = '0';
+            setTimeout(() => {
+                layer.style.display = 'none';
+                document.querySelectorAll('.planet').forEach(p => p.style.transform = 'scale(1)');
+                document.querySelectorAll('.orbit').forEach(o => o.style.animationPlayState = 'running');
+            }, 500);
+        }
+
+        async function loadMovies(cat) {
+            const grid = document.getElementById('movie-grid');
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center;">⏳ Yuklanmoqda...</div>';
+
+            try {
+                const res = await fetch('/api/movies').then(x => x.json());
+                const filtered = res.movies.filter(m => m.genre.includes(cat) || (cat === "Seriallar" && m.video_file_id.includes('{')));
+
+                grid.innerHTML = '';
+                filtered.forEach(m => {
+                    const card = document.createElement('div');
+                    card.className = 'movie-card';
+                    card.innerHTML = `
+                        <img src="${m.poster_url || 'https://via.placeholder.com/300x450?text=No+Poster'}" alt="poster">
+                        <div class="info">
+                            <div style="font-weight:700; margin-bottom:5px; color:var(--accent);">${m.caption.split('\n')[0]}</div>
+                            <div style="font-size:0.8rem; opacity:0.6;">⭐⭐⭐⭐⭐</div>
+                        </div>
+                    `;
+                    card.onclick = () => window.location.href = `index.html?watch=${m.id}`;
+                    grid.appendChild(card);
+                });
+
+                if (filtered.length === 0) grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center;">Hozircha bo\'sh...</div>';
+            } catch (e) { grid.innerHTML = 'Xatolik yuz berdi.'; }
+        }
+
+        function toggleSearch() {
+            const q = prompt("Kino qidiring:");
+            if (q) {
+                zoomIn({ name: `Qidiruv: ${q}`, color: '#ffcc00' });
+                setTimeout(() => doSearch(q), 1000);
+            }
+        }
+
+        async function doSearch(q) {
+            const grid = document.getElementById('movie-grid');
+            const res = await fetch('/api/movies').then(x => x.json());
+            const filtered = res.movies.filter(m => m.caption.toLowerCase().includes(q.toLowerCase()));
+            grid.innerHTML = '';
+            filtered.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                card.innerHTML = `<img src="${m.poster_url}" alt="poster"><div class="info"><div style="font-weight:700;">${m.caption.split('\n')[0]}</div></div>`;
+                card.onclick = () => window.location.href = `index.html?watch=${m.id}`;
+                grid.appendChild(card);
+            });
+        }
+
+        animateIntro();
+
+        window.onresize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        };
+    </script>
+</body>
+
+</html>

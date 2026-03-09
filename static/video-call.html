@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Dars - Precise</title>
+    <link rel="stylesheet" href="style.css?v=4">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            overflow: hidden;
+        }
+
+        .call-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 16px 24px;
+            background: linear-gradient(to bottom, rgba(10, 10, 26, 0.9), transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .call-header>* {
+            pointer-events: auto;
+        }
+
+        .recording-badge {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            padding: 6px 16px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: pulse 2s infinite;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .video-controls {
+            background: rgba(15, 15, 35, 0.9) !important;
+            backdrop-filter: blur(10px);
+        }
+
+        .ctrl-btn.off {
+            background: var(--danger) !important;
+            color: white !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-mesh"></div>
+
+    <div class="call-header">
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <a href="javascript:history.back()" class="btn btn-ghost btn-sm" style="background: rgba(15,15,35,0.8);"><i
+                    data-lucide="arrow-left" style="width: 16px;"></i> Orqaga</a>
+            <h2 id="classNameDisplay"
+                style="font-size: 18px; font-weight: 700; background: rgba(15,15,35,0.8); padding: 6px 16px; border-radius: 8px;">
+                Yuklanmoqda...</h2>
+        </div>
+        <div class="recording-badge">
+            <div style="width: 8px; height: 8px; background: var(--danger); border-radius: 50%;"></div> REC 00:00:21
+        </div>
+    </div>
+
+    <!-- Video Grid (Demo) -->
+    <div class="video-grid-container grid-auto"
+        style="padding-top: 80px; padding-bottom: 100px; max-width: 1600px; margin: 0 auto;">
+        <div class="video-tile speaking" style="grid-column: span 2; grid-row: span 2; position: relative;">
+            <video id="localVideo" autoplay muted playsinline
+                style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); border-radius: 16px;"></video>
+            <div class="tile-name" style="background: var(--primary);"><i data-lucide="mic"
+                    style="width:12px; margin-right:4px;"></i> Siz (Ustoz)</div>
+        </div>
+        <div class="video-tile">
+            <div
+                style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #1A1A35;">
+                <div class="avatar avatar-lg">O'</div>
+            </div>
+            <div class="tile-name">O'quvchi 1</div>
+        </div>
+        <div class="video-tile">
+            <div
+                style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #1A1A35;">
+                <div class="avatar avatar-lg">O'</div>
+            </div>
+            <div class="tile-name">O'quvchi 2</div>
+        </div>
+    </div>
+
+    <div class="video-controls">
+        <button class="ctrl-btn" id="micBtn" onclick="toggleMic()" title="Mikrofon"><i data-lucide="mic"></i></button>
+        <button class="ctrl-btn" id="camBtn" onclick="toggleCam()" title="Kamera"><i data-lucide="video"></i></button>
+        <button class="ctrl-btn" title="Ekran ulashish"><i data-lucide="monitor-up"></i></button>
+        <button class="ctrl-btn" title="Chat" onclick="toggleChat()"><i data-lucide="message-square"></i></button>
+        <div style="width: 1px; height: 32px; background: var(--border); margin: 0 8px;"></div>
+        <button class="ctrl-btn end" onclick="location.href='dashboard.html'" title="Tark etish"><i
+                data-lucide="phone-off"></i></button>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        const token = localStorage.getItem('precise_token');
+        const urlParams = new URLSearchParams(window.location.search);
+        const classId = urlParams.get('id');
+
+        async function initCall() {
+            if (classId) {
+                const res = await fetch(`/api/classrooms/${classId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('classNameDisplay').innerText = data.data.name;
+                }
+            }
+            startCamera();
+        }
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('localVideo').srcObject = stream;
+            } catch (e) { console.error("Kamera ruxsati berilmadi"); }
+        }
+
+        let micOn = true, camOn = true;
+        function toggleMic() {
+            micOn = !micOn;
+            document.getElementById('micBtn').classList.toggle('off');
+            document.getElementById('micBtn').innerHTML = micOn ? '<i data-lucide="mic"></i>' : '<i data-lucide="mic-off"></i>';
+            lucide.createIcons();
+        }
+        function toggleCam() {
+            camOn = !camOn;
+            document.getElementById('camBtn').classList.toggle('off');
+            document.getElementById('camBtn').innerHTML = camOn ? '<i data-lucide="video"></i>' : '<i data-lucide="video-off"></i>';
+            lucide.createIcons();
+        }
+
+        initCall();
+    </script>
+</body>
+
+</html>

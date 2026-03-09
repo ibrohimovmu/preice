@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Profilim — Precise</title>
+    <link rel="stylesheet" href="style.css?v=4">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .profile-hero {
+            background: var(--gradient-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .avatar-upload-ring {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 16px;
+            cursor: pointer;
+        }
+
+        .avatar-upload-ring img,
+        .avatar-upload-ring .avatar-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            object-fit: cover;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .avatar-edit-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-base);
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .profile-role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .pstat {
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 12px;
+            padding: 14px 8px;
+        }
+
+        .pstat-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary-light);
+        }
+
+        .pstat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-mesh"></div>
+
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">P</div>
+                <div class="sidebar-logo-text">Precise<span>.</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-label">Asosiy</div>
+                    <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard" class="nav-icon"></i>
+                        Dashboard</a>
+                    <a href="classroom.html" class="nav-item"><i data-lucide="users" class="nav-icon"></i>
+                        Guruhlarim</a>
+                    <a href="profile.html" class="nav-item active"><i data-lucide="user" class="nav-icon"></i>
+                        Profilim</a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-label">Asboblar</div>
+                    <a href="ai-lesson.html" class="nav-item"><i data-lucide="sparkles" class="nav-icon"></i> AI
+                        Dars</a>
+                    <a href="spin.html" class="nav-item"><i data-lucide="dices" class="nav-icon"></i> Baraban</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-card" onclick="window.location.href='profile.html'">
+                    <div class="user-avatar" id="sidebarAvatar">?</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebarName">...</div>
+                        <div class="user-role" id="sidebarRole"></div>
+                    </div>
+                </div>
+                <button onclick="logout()" class="btn btn-ghost btn-sm"
+                    style="width:100%;margin-top:8px;justify-content:center"><i data-lucide="log-out"
+                        style="width:16px"></i> Chiqish</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header animate-fadeIn">
+                <div>
+                    <h1 class="page-title">Mening Profilim</h1>
+                    <p class="page-subtitle">Ma'lumotlarni yangilash va statistika</p>
+                </div>
+            </div>
+
+            <div class="page-body">
+                <!-- Profile Card -->
+                <div class="profile-hero animate-fadeIn">
+                    <div class="avatar-upload-ring" onclick="document.getElementById('avatarInput').click()">
+                        <div class="avatar-placeholder" id="bigAvatar">?</div>
+                        <div class="avatar-edit-btn"><i data-lucide="camera" style="width:14px;color:white"></i></div>
+                    </div>
+                    <input type="file" id="avatarInput" accept="image/*" style="display:none"
+                        onchange="uploadAvatar(this)">
+
+                    <div class="profile-name" id="profileName">...</div>
+                    <div class="profile-role-badge badge badge-primary" id="profileRoleBadge"></div>
+
+                    <div class="profile-stats" id="profileStats">
+                        <div class="pstat">
+                            <div class="pstat-value" id="ps1">0</div>
+                            <div class="pstat-label">Guruhlar</div>
+                        </div>
+                        <div class="pstat">
+                            <div class="pstat-value" id="ps2">0</div>
+                            <div class="pstat-label">Ball / O'quvchi</div>
+                        </div>
+                        <div class="pstat">
+                            <div class="pstat-value">AI</div>
+                            <div class="pstat-label">Groq Ready</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Profile -->
+                <div class="section-card animate-fadeIn" style="animation-delay:0.1s;margin-bottom:20px">
+                    <div class="section-card-header">
+                        <h2 class="section-card-title">Ma'lumotlarni tahrirlash</h2>
+                    </div>
+                    <div class="section-card-body">
+                        <form onsubmit="saveProfile(event)" style="display:flex;flex-direction:column;gap:16px">
+                            <div class="form-group">
+                                <label class="form-label">To'liq ism</label>
+                                <input type="text" id="editName" class="form-input" placeholder="Ismingiz">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Bio (o'zingiz haqingizda)</label>
+                                <textarea id="editBio" class="form-input" rows="3"
+                                    placeholder="Men fizika o'qituvchisiman..."></textarea>
+                            </div>
+                            <button type="submit" id="saveBtn" class="btn btn-primary" style="justify-content:center">
+                                <i data-lucide="save" style="width:16px"></i> Saqlash
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Change Password -->
+                <div class="section-card animate-fadeIn" style="animation-delay:0.2s">
+                    <div class="section-card-header">
+                        <h2 class="section-card-title">Hisob ma'lumotlari</h2>
+                    </div>
+                    <div class="section-card-body">
+                        <div style="display:flex;flex-direction:column;gap:12px">
+                            <div
+                                style="padding:12px;background:var(--bg-hover);border-radius:10px;display:flex;justify-content:space-between;align-items:center">
+                                <span style="color:var(--text-muted);font-size:13px">Username</span>
+                                <span id="profileUsername" style="font-weight:600;font-family:monospace"></span>
+                            </div>
+                            <div
+                                style="padding:12px;background:var(--bg-hover);border-radius:10px;display:flex;justify-content:space-between;align-items:center">
+                                <span style="color:var(--text-muted);font-size:13px">Ro'yxat sanasi</span>
+                                <span id="profileCreated" style="font-weight:600;font-size:13px"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastBox"></div>
+
+    <script>
+        lucide.createIcons();
+        const token = localStorage.getItem('precise_token');
+        if (!token) window.location.href = 'auth.html';
+
+        let me = null;
+
+        async function init() {
+            const res = await fetch('/api/users/me', { headers: { Authorization: `Bearer ${token}` } });
+            if (!res.ok) { logout(); return; }
+            const j = await res.json();
+            me = j.data;
+
+            const initials = (me.full_name || '?').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+            function setAvatar(el) {
+                if (me.avatar_url) {
+                    el.innerHTML = `<img src="${me.avatar_url}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
+                } else {
+                    el.innerText = initials;
+                }
+            }
+            setAvatar(document.getElementById('bigAvatar'));
+            setAvatar(document.getElementById('sidebarAvatar'));
+
+            document.getElementById('profileName').innerText = me.full_name;
+            document.getElementById('sidebarName').innerText = me.full_name;
+            const roleMap = { teacher: "👨‍🏫 O'qituvchi", student: "🎓 O'quvchi", admin: "⚡ Admin" };
+            document.getElementById('profileRoleBadge').innerText = roleMap[me.role] || me.role;
+            document.getElementById('sidebarRole').innerText = roleMap[me.role] || me.role;
+            document.getElementById('profileUsername').innerText = '@' + me.username;
+            document.getElementById('profileCreated').innerText = (me.created_at || '').substring(0, 10);
+            document.getElementById('editName').value = me.full_name || '';
+            document.getElementById('editBio').value = me.bio || '';
+
+            // Stats
+            if (me.role === 'teacher') {
+                document.getElementById('ps1').innerText = me.classes ?? 0;
+                document.getElementById('ps2').innerText = me.students ?? 0;
+                document.getElementById('profileStats').children[1].querySelector('.pstat-label').innerText = "O'quvchilar";
+            } else {
+                document.getElementById('ps1').innerText = me.classes ?? 0;
+                document.getElementById('ps2').innerText = me.total_score ?? 0;
+                document.getElementById('profileStats').children[1].querySelector('.pstat-label').innerText = "Umumiy ball";
+            }
+
+            lucide.createIcons();
+        }
+
+        async function uploadAvatar(input) {
+            if (!input.files[0]) return;
+            const fd = new FormData();
+            fd.append('file', input.files[0]);
+            try {
+                const res = await fetch('/api/users/avatar', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: fd });
+                const j = await res.json();
+                if (!res.ok) throw new Error(j.detail);
+                toast('✅ Rasm yuklandi!');
+                // Show preview immediately
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const src = e.target.result;
+                    document.getElementById('bigAvatar').innerHTML = `<img src="${src}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
+                    document.getElementById('sidebarAvatar').innerHTML = `<img src="${src}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            } catch (e) { toast('❌ ' + e.message, 'error'); }
+        }
+
+        async function saveProfile(e) {
+            e.preventDefault();
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true; btn.innerText = 'Saqlanmoqda...';
+            try {
+                const res = await fetch('/api/users/me', {
+                    method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name: document.getElementById('editName').value, bio: document.getElementById('editBio').value })
+                });
+                if (!res.ok) throw new Error('Xatolik');
+                toast('✅ Profil saqlandi!');
+                init();
+            } catch (e) { toast('❌ ' + e.message, 'error'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i data-lucide="save" style="width:16px"></i> Saqlash'; lucide.createIcons(); }
+        }
+
+        function toast(msg, type = 'success') {
+            const t = document.createElement('div');
+            t.className = `toast ${type}`; t.innerText = msg;
+            document.getElementById('toastBox').appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'auth.html'; }
+
+        init();
+    </script>
+</body>
+
+</html>

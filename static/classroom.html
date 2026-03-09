@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Guruh — Precise</title>
+    <link rel="stylesheet" href="style.css?v=4">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-hover);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-pill {
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .tab-pill.active {
+            background: var(--bg-surface);
+            color: white;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .msg-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 4px;
+            margin-bottom: 12px;
+        }
+
+        .msg-bubble {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .msg-bubble.own {
+            flex-direction: row-reverse;
+        }
+
+        .msg-content {
+            max-width: 75%;
+            background: var(--bg-hover);
+            padding: 10px 14px;
+            border-radius: 4px 16px 16px 16px;
+            font-size: 14px;
+        }
+
+        .msg-bubble.own .msg-content {
+            background: linear-gradient(135deg, #7C3AED, #06B6D4);
+            border-radius: 16px 4px 16px 16px;
+        }
+
+        .msg-bubble.teacher .msg-content {
+            border-left: 3px solid var(--primary-light);
+        }
+
+        .msg-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .lesson-card {
+            padding: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .lesson-card:hover {
+            background: var(--bg-glass);
+        }
+
+        .hw-card {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hw-card:last-child {
+            border-bottom: none;
+        }
+
+        .member-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(124, 58, 237, 0.08);
+        }
+
+        .rank-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #9ca3af, #6b7280);
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #b45309, #92400e);
+        }
+
+        .rank-n {
+            background: var(--bg-hover);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-mesh"></div>
+    <div class="app-layout">
+        <!-- Sidebar mini -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">P</div>
+                <div class="sidebar-logo-text">Precise<span>.</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard" class="nav-icon"></i>
+                        Dashboard</a>
+                    <a href="classroom.html" class="nav-item active"><i data-lucide="users" class="nav-icon"></i>
+                        Guruhlarim</a>
+                    <a href="profile.html" class="nav-item"><i data-lucide="user" class="nav-icon"></i> Profilim</a>
+                    <a href="ai-lesson.html" class="nav-item"><i data-lucide="sparkles" class="nav-icon"></i> AI
+                        Dars</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-card" onclick="window.location.href='profile.html'">
+                    <div class="user-avatar" id="sidebarAvatar">?</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebarName">...</div>
+                        <div class="user-role" id="sidebarRole"></div>
+                    </div>
+                </div>
+                <button onclick="logout()" class="btn btn-ghost btn-sm"
+                    style="width:100%;margin-top:8px;justify-content:center"><i data-lucide="log-out"
+                        style="width:16px"></i> Chiqish</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header animate-fadeIn">
+                <div style="display:flex;align-items:center;gap:12px">
+                    <button onclick="window.location.href='dashboard.html'" class="btn btn-ghost btn-sm"
+                        style="padding:8px"><i data-lucide="arrow-left" style="width:18px"></i></button>
+                    <div>
+                        <h1 class="page-title" id="classTitle">Guruh</h1>
+                        <p class="page-subtitle" id="classSubject">Fan</p>
+                    </div>
+                </div>
+                <div id="codeBox"
+                    style="font-family:monospace;background:rgba(124,58,237,0.15);color:var(--primary-light);padding:6px 14px;border-radius:8px;font-size:13px;display:none">
+                </div>
+            </div>
+
+            <div class="page-body">
+                <!-- Tab bar -->
+                <div class="tab-bar">
+                    <div class="tab-pill active" onclick="switchTab('members')">👥 A'zolar</div>
+                    <div class="tab-pill" onclick="switchTab('lessons')">📚 Darslar</div>
+                    <div class="tab-pill" onclick="switchTab('homework')">📝 Vazifalar</div>
+                    <div class="tab-pill" onclick="switchTab('chat')">💬 Chat</div>
+                </div>
+
+                <!-- MEMBERS -->
+                <div id="tab-members" class="tab-pane active">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <h2 class="section-card-title">A'zolar reytingi 🏆</h2>
+                            <div id="awardBtn" style="display:none">
+                                <button class="btn btn-primary btn-sm" onclick="openAwardModal()"><i data-lucide="award"
+                                        style="width:14px"></i> Ball berish</button>
+                            </div>
+                        </div>
+                        <div class="section-card-body" id="membersList">Yuklanmoqda...</div>
+                    </div>
+                </div>
+
+                <!-- LESSONS -->
+                <div id="tab-lessons" class="tab-pane">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <h2 class="section-card-title">Darslar 📚</h2>
+                            <div id="addLessonBtn" style="display:none">
+                                <button class="btn btn-primary btn-sm" onclick="openModal('addLessonModal')"><i
+                                        data-lucide="plus" style="width:14px"></i> Dars qo'shish</button>
+                            </div>
+                        </div>
+                        <div id="lessonsList">Yuklanmoqda...</div>
+                    </div>
+                </div>
+
+                <!-- HOMEWORK -->
+                <div id="tab-homework" class="tab-pane">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <h2 class="section-card-title">Uy vazifalari 📝</h2>
+                            <div id="addHwBtn" style="display:none">
+                                <button class="btn btn-primary btn-sm" onclick="openModal('addHwModal')"><i
+                                        data-lucide="plus" style="width:14px"></i> Vazifa qo'shish</button>
+                            </div>
+                        </div>
+                        <div id="hwList">Yuklanmoqda...</div>
+                    </div>
+                </div>
+
+                <!-- CHAT -->
+                <div id="tab-chat" class="tab-pane">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <h2 class="section-card-title">Guruh chati 💬</h2>
+                        </div>
+                        <div class="section-card-body" style="padding-bottom:8px">
+                            <div class="msg-list" id="msgList">
+                                <div style="text-align:center;color:var(--text-muted);padding:20px">Xabarlar
+                                    yuklanmoqda...</div>
+                            </div>
+                            <div style="display:flex;gap:8px;margin-top:4px">
+                                <input type="text" id="msgInput" class="form-input" placeholder="Xabar yozing..."
+                                    style="flex:1" onkeydown="if(event.key==='Enter')sendMsg()">
+                                <button onclick="sendMsg()" class="btn btn-primary" style="padding:10px 16px"><i
+                                        data-lucide="send" style="width:16px"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Lesson Modal -->
+    <div id="addLessonModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Yangi Dars</h3>
+                <button class="modal-close" onclick="closeModal('addLessonModal')"><i data-lucide="x"></i></button>
+            </div>
+            <form onsubmit="addLesson(event)" style="display:flex;flex-direction:column;gap:14px">
+                <div class="form-group"><label class="form-label">Mavzu</label><input type="text" id="lTitle"
+                        class="form-input" placeholder="Nyuton qonunlari" required></div>
+                <div class="form-group"><label class="form-label">Tushuntirish</label><textarea id="lContent"
+                        class="form-input" rows="4" placeholder="Dars mazmuni..."></textarea></div>
+                <div class="form-group"><label class="form-label">YouTube havolasi (ixtiyoriy)</label><input type="url"
+                        id="lVideo" class="form-input" placeholder="https://youtube.com/..."></div>
+                <button type="submit" class="btn btn-primary" style="justify-content:center">Qo'shish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Homework Modal -->
+    <div id="addHwModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Yangi Vazifa</h3>
+                <button class="modal-close" onclick="closeModal('addHwModal')"><i data-lucide="x"></i></button>
+            </div>
+            <form onsubmit="addHomework(event)" style="display:flex;flex-direction:column;gap:14px">
+                <div class="form-group"><label class="form-label">Sarlavha</label><input type="text" id="hwTitle"
+                        class="form-input" required placeholder="2-bet mashqlar"></div>
+                <div class="form-group"><label class="form-label">Tavsif</label><textarea id="hwDesc" class="form-input"
+                        rows="3" placeholder="Topshiriq mazmuni..."></textarea></div>
+                <div class="form-group"><label class="form-label">Muddat (ixtiyoriy)</label><input type="date"
+                        id="hwDue" class="form-input"></div>
+                <button type="submit" class="btn btn-primary" style="justify-content:center">Qo'shish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Submit Homework Modal -->
+    <div id="submitHwModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Vazifani topshirish</h3>
+                <button class="modal-close" onclick="closeModal('submitHwModal')"><i data-lucide="x"></i></button>
+            </div>
+            <div id="submitHwTitle" style="font-weight:600;margin-bottom:12px"></div>
+            <form onsubmit="submitHw(event)" style="display:flex;flex-direction:column;gap:14px">
+                <input type="hidden" id="hwId">
+                <div class="form-group"><label class="form-label">Javobingiz</label><textarea id="hwAnswer"
+                        class="form-input" rows="4" required placeholder="Javobingizni yozing..."></textarea></div>
+                <button type="submit" class="btn btn-primary" style="justify-content:center">Topshirish ✅</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Award Points Modal -->
+    <div id="awardModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Ball berish 🏆</h3>
+                <button class="modal-close" onclick="closeModal('awardModal')"><i data-lucide="x"></i></button>
+            </div>
+            <form onsubmit="giveAward(event)" style="display:flex;flex-direction:column;gap:14px">
+                <div class="form-group">
+                    <label class="form-label">O'quvchi tanlang</label>
+                    <select id="awardStudent" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ball miqdori</label>
+                    <input type="number" id="awardPoints" class="form-input" value="10" min="1" max="100">
+                </div>
+                <button type="submit" class="btn btn-primary" style="justify-content:center"><i data-lucide="award"
+                        style="width:16px"></i> Berish</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastBox"></div>
+
+    <script>
+        lucide.createIcons();
+        const token = localStorage.getItem('precise_token');
+        if (!token) window.location.href = 'auth.html';
+        const params = new URLSearchParams(location.search);
+        const cid = parseInt(params.get('id'));
+        if (!cid) window.location.href = 'classroom.html?list=1';
+        let me = null;
+        let members = [];
+        let msgInterval = null;
+
+        async function init() {
+            const ur = await fetch('/api/users/me', { headers: { Authorization: `Bearer ${token}` } });
+            if (!ur.ok) { logout(); return; }
+            me = (await ur.json()).data;
+            const initials = (me.full_name || '?').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('sidebarAvatar').innerText = initials;
+            document.getElementById('sidebarName').innerText = me.full_name;
+            const roleMap = { teacher: "O'qituvchi", student: "O'quvchi", admin: "Admin" };
+            document.getElementById('sidebarRole').innerText = roleMap[me.role] || me.role;
+
+            // Load classroom info
+            const cr = await fetch(`/api/classrooms/${cid}`, { headers: { Authorization: `Bearer ${token}` } });
+            const cj = await cr.json();
+            if (!cr.ok) { alert('Guruh topilmadi!'); return; }
+            const cls = cj.data;
+            document.getElementById('classTitle').innerText = cls.name;
+            document.getElementById('classSubject').innerText = cls.subject;
+            if (me.role === 'teacher') {
+                document.getElementById('codeBox').style.display = 'block';
+                document.getElementById('codeBox').innerHTML = `🔑 ${cls.invite_code}`;
+                document.getElementById('addLessonBtn').style.display = 'block';
+                document.getElementById('addHwBtn').style.display = 'block';
+                document.getElementById('awardBtn').style.display = 'block';
+            }
+
+            loadMembers();
+            lucide.createIcons();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-pill').forEach((t, i) => t.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tab === 'lessons') loadLessons();
+            else if (tab === 'homework') loadHomework();
+            else if (tab === 'chat') { loadMessages(); if (!msgInterval) msgInterval = setInterval(loadMessages, 4000); }
+            else if (msgInterval) { clearInterval(msgInterval); msgInterval = null; }
+        }
+
+        async function loadMembers() {
+            const res = await fetch(`/api/classrooms/${cid}/members`, { headers: { Authorization: `Bearer ${token}` } });
+            const j = await res.json();
+            members = j.data || [];
+            const box = document.getElementById('membersList');
+            if (!members.length) { box.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted)">Hali a\'zo yo\'q</div>'; return; }
+            box.innerHTML = members.map((m, i) => {
+                const rank = i + 1;
+                const rankClass = rank <= 3 ? `rank-${rank}` : 'rank-n';
+                const rankEmoji = ['🥇', '🥈', '🥉'][rank - 1] || rank;
+                const initials = (m.full_name || '?').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+                return `<div class="member-row">
+                <div class="rank-badge ${rankClass}">${rankEmoji}</div>
+                <div style="width:38px;height:38px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">
+                    ${m.avatar_url ? `<img src="${m.avatar_url}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : initials}
+                </div>
+                <div style="flex:1">
+                    <div style="font-weight:600;font-size:14px">${m.full_name}</div>
+                    <div style="font-size:12px;color:var(--text-muted)">A'zo: ${(m.joined_at || '').substring(0, 10)}</div>
+                </div>
+                <div style="font-weight:800;font-size:18px;color:var(--primary-light)">🏆 ${m.score || 0}</div>
+            </div>`;
+            }).join('');
+
+            // Fill award select
+            const sel = document.getElementById('awardStudent');
+            sel.innerHTML = members.map(m => `<option value="${m.id}">${m.full_name}</option>`).join('');
+        }
+
+        async function loadLessons() {
+            const box = document.getElementById('lessonsList');
+            const res = await fetch(`/api/classrooms/${cid}/lessons`, { headers: { Authorization: `Bearer ${token}` } });
+            const j = await res.json();
+            const lessons = j.data || [];
+            if (!lessons.length) { box.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted)">Hali dars qo\'shilmagan</div>'; return; }
+            box.innerHTML = lessons.map(l => `
+            <div class="lesson-card" onclick="window.location.href='ai-lesson.html?lesson=${l.id}'">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                    <div>
+                        <div style="font-weight:700;font-size:15px;margin-bottom:4px">📖 ${l.title}</div>
+                        <div style="font-size:13px;color:var(--text-muted)">${(l.content || '').substring(0, 100)}${l.content?.length > 100 ? '...' : ''}</div>
+                        <div style="font-size:11px;color:var(--text-muted);margin-top:6px">📅 ${(l.created_at || '').substring(0, 10)}</div>
+                    </div>
+                    ${l.video_url ? `<a href="${l.video_url}" target="_blank" class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">▶️</a>` : ''}
+                </div>
+            </div>
+        `).join('');
+        }
+
+        async function loadHomework() {
+            const box = document.getElementById('hwList');
+            const res = await fetch(`/api/classrooms/${cid}/homework`, { headers: { Authorization: `Bearer ${token}` } });
+            const j = await res.json();
+            const hws = j.data || [];
+            if (!hws.length) { box.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text-muted)">Hali vazifa berilmagan</div>'; return; }
+            box.innerHTML = `<div>` + hws.map(h => `
+            <div class="hw-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                    <div>
+                        <div style="font-weight:700;margin-bottom:4px">📝 ${h.title}</div>
+                        <div style="font-size:13px;color:var(--text-muted)">${h.description || ''}</div>
+                        ${h.due_date ? `<div style="font-size:12px;color:var(--warning);margin-top:6px">⏰ Muddat: ${h.due_date}</div>` : ''}
+                        ${h.my_submission ? `<div style="font-size:12px;color:var(--success);margin-top:6px">✅ Topshirildi</div>` : ''}
+                    </div>
+                    ${(!h.my_submission && me?.role === 'student') ? `<button class="btn btn-primary btn-sm" onclick="openSubmit(${h.id},'${h.title.replace("'", "\\'")}')">Topshirish</button>` : ''}
+                </div>
+            </div>
+        `).join('') + '</div>';
+        }
+
+        async function loadMessages() {
+            const res = await fetch(`/api/classrooms/${cid}/messages`, { headers: { Authorization: `Bearer ${token}` } });
+            const j = await res.json();
+            const msgs = j.data || [];
+            const box = document.getElementById('msgList');
+            if (!msgs.length) { box.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted)">Hali xabar yo\'q. Birinchi bo\'ling! 👋</div>'; return; }
+            const atBottom = box.scrollHeight - box.clientHeight <= box.scrollTop + 50;
+            box.innerHTML = msgs.map(m => {
+                const own = m.user_id === me?.id;
+                const initials = (m.full_name || '?').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+                return `<div class="msg-bubble ${own ? 'own' : m.role === 'teacher' ? 'teacher' : ''}">
+                ${!own ? `<div style="width:30px;height:30px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">${m.avatar_url ? `<img src="${m.avatar_url}" style="width:100%;border-radius:50%">` : initials}</div>` : ''}
+                <div class="msg-content">
+                    ${!own ? `<div style="font-size:11px;font-weight:700;color:var(--primary-light);margin-bottom:4px">${m.full_name}${m.role === 'teacher' ? ' 👨‍🏫' : ''}</div>` : ''}
+                    ${m.text}
+                    <div class="msg-meta">${(m.created_at || '').substring(11, 16)}</div>
+                </div>
+            </div>`;
+            }).join('');
+            if (atBottom) box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendMsg() {
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            try {
+                await fetch(`/api/classrooms/${cid}/messages`, {
+                    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                loadMessages();
+            } catch (e) { input.value = text; }
+        }
+
+        async function addLesson(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type=submit]');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/classrooms/${cid}/lessons`, {
+                    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: document.getElementById('lTitle').value, content: document.getElementById('lContent').value, video_url: document.getElementById('lVideo').value || null })
+                });
+                if (!res.ok) throw new Error((await res.json()).detail);
+                toast('✅ Dars qo\'shildi!');
+                closeModal('addLessonModal');
+                loadLessons();
+            } catch (er) { toast('❌ ' + er.message, 'error'); }
+            finally { btn.disabled = false; }
+        }
+
+        async function addHomework(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type=submit]');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/classrooms/${cid}/homework`, {
+                    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: document.getElementById('hwTitle').value, description: document.getElementById('hwDesc').value, due_date: document.getElementById('hwDue').value || null })
+                });
+                if (!res.ok) throw new Error((await res.json()).detail);
+                toast('✅ Vazifa qo\'shildi!');
+                closeModal('addHwModal');
+                loadHomework();
+            } catch (er) { toast('❌ ' + er.message, 'error'); }
+            finally { btn.disabled = false; }
+        }
+
+        function openSubmit(id, title) {
+            document.getElementById('hwId').value = id;
+            document.getElementById('submitHwTitle').innerText = '📝 ' + title;
+            document.getElementById('hwAnswer').value = '';
+            openModal('submitHwModal');
+        }
+
+        async function submitHw(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type=submit]');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/homework/${document.getElementById('hwId').value}/submit`, {
+                    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answer: document.getElementById('hwAnswer').value })
+                });
+                if (!res.ok) throw new Error((await res.json()).detail);
+                toast('✅ Vazifa topshirildi!');
+                closeModal('submitHwModal');
+                loadHomework();
+            } catch (er) { toast('❌ ' + er.message, 'error'); }
+            finally { btn.disabled = false; }
+        }
+
+        function openAwardModal() { openModal('awardModal'); }
+
+        async function giveAward(e) {
+            e.preventDefault();
+            const studentId = parseInt(document.getElementById('awardStudent').value);
+            const points = parseInt(document.getElementById('awardPoints').value);
+            try {
+                const res = await fetch(`/api/classrooms/${cid}/award-points`, {
+                    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: studentId, points })
+                });
+                if (!res.ok) throw new Error((await res.json()).detail);
+                toast(`✅ ${points} ball berildi!`);
+                closeModal('awardModal');
+                loadMembers();
+            } catch (er) { toast('❌ ' + er.message, 'error'); }
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function logout() { localStorage.clear(); window.location.href = 'auth.html'; }
+        function toast(msg, type = 'success') {
+            const t = document.createElement('div'); t.className = `toast ${type}`; t.innerText = msg;
+            document.getElementById('toastBox').appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
