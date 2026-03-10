@@ -4,8 +4,8 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-API_KEY = os.getenv("SMM_API_KEY", "ee9f298851ad67a5904adabf552b570f71a7148838c8c3432da714f4896302f5")
-API_URL = "https://yoyomedia.in/api/v2"
+API_KEY = os.getenv("SMM_API_KEY")
+API_URL = os.getenv("SMM_URL", "https://yoyomedia.in/api/v2")
 
 async def smm_api_call(action, data=None):
     if data is None: data = {}

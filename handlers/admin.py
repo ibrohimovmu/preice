@@ -89,10 +89,9 @@ async def approve_teacher(callback: CallbackQuery):
     
     if teacher:
         import string, random
-        from passlib.context import CryptContext
-        pwd_ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
+        from utils.crypto import hash_pw
         raw_password = "".join(random.choices(string.ascii_letters + string.digits, k=8))
-        pwd_hash = pwd_ctx.hash(raw_password)
+        pwd_hash = hash_pw(raw_password)
         uname = f"teacher_{teacher_id}"
         
         conn.execute("UPDATE platform_users SET is_approved = 1, password_hash = ?, username = ? WHERE id = ?", (pwd_hash, uname, teacher_id))

@@ -144,7 +144,7 @@
         const urlParams = new URLSearchParams(window.location.search);
         const classId = urlParams.get('id');
 
-        if (!token) window.location.href = 'auth.html';
+        if (!token) window.location.href = 'index.html';
         if (!classId) window.location.href = 'dashboard.html';
 
         let students = [];

@@ -267,7 +267,7 @@
                 });
                 const j = await res.json();
                 if (!res.ok) throw new Error(j.detail);
-                localStorage.setItem('precise_token', j.token);
+                localStorage.setItem('precise_token', j.access_token);
                 window.location.href = 'dashboard.html';
             } catch (e) {
                 setMsg(e.message, true);

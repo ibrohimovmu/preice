@@ -1,310 +1,340 @@
-from aiogram import Router, F
+from aiogram import Router, F, types
 from aiogram.filters import Command
-from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, ReplyKeyboardMarkup, KeyboardButton
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from config import ADMIN_IDS
+from utils.crypto import hash_pw
+from database.db_utils import q, execute
 import logging
+import asyncio
+import secrets
+import string
 
 logger = logging.getLogger(__name__)
 router = Router()
 
-# ── Teacher Categories ──────────────────────────────────────────────────────
+# ── Keyboards ─────────────────────────────────────────────────────────────
+def get_main_menu():
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="🌐 Platformaga kirish")],
+            [KeyboardButton(text="👤 Hisobim")]
+        ],
+        resize_keyboard=True
+    )
+
+# ── Categories ─────────────────────────────────────────────────────────────
 TEACHER_CATEGORIES = [
-    ("🗣 Ingliz tili", "cat_english"),
-    ("🔢 Matematika", "cat_math"),
-    ("💻 Dasturlash / IT", "cat_it"),
-    ("🔬 Fizika", "cat_physics"),
-    ("⚗️ Kimyo", "cat_chemistry"),
-    ("🧬 Biologiya", "cat_biology"),
-    ("📚 Adabiyot / Ona tili", "cat_literature"),
-    ("🌍 Tarix / Geografiya", "cat_history"),
-    ("🎨 San'at / Musiqa", "cat_art"),
-    ("🏃 Sport / Jismoniy tarbiya", "cat_sport"),
-    ("📐 Boshqa fan", "cat_other"),
+    ("🗣 Ingliz tili", "cat_english"), ("🔢 Matematika", "cat_math"),
+    ("💻 IT / Dasturlash", "cat_it"), ("🔬 Fizika", "cat_physics"),
+    ("⚗️ Kimyo", "cat_chemistry"), ("🧬 Biologiya", "cat_biology"),
+    ("📚 Ona tili / Adabiyot", "cat_lit"), ("📐 Boshqa", "cat_other")
 ]
 
-CERT_OPTIONS = {
-    "default": [
-        ("🎓 Oliy ta'lim diplomi", "cert_degree"),
-        ("💡 Tajriba (3+ yil)", "cert_exp3"),
-        ("✅ Tajriba (1-2 yil)", "cert_exp1"),
-        ("📋 Sertifikat yo'q", "cert_none"),
-    ],
-    "cat_english": [
-        ("🏅 IELTS 7.5+", "cert_ielts75"),
-        ("🏅 IELTS 6.5-7.0", "cert_ielts65"),
-        ("📜 CEFR C1/C2", "cert_cefrc"),
-        ("📜 CEFR B2", "cert_cefrb2"),
-    ],
-    "cat_it": [
-        ("🚀 Senior Developer", "cert_senior"),
-        ("💻 Middle Developer", "cert_middle"),
-        ("🌱 Junior Developer", "cert_junior"),
-        ("📜 IT Sertifikati bor", "cert_it_cert"),
-    ]
-}
+# ── States ──────────────────────────────────────────────────────────────
+class RegState(StatesGroup):
+    role = State()
+    fullname = State()
+    phone = State()
+    region = State()
+    district = State()
+    school = State()
+    category = State()
+    experience = State()
+    setting_password = State()
 
-# ── FSM States ──────────────────────────────────────────────────────────────
-class TeacherRegState(StatesGroup):
-    fullname    = State()
-    category    = State()
-    certificate = State()
-    experience  = State()
+REGIONS_LIST = [
+    "Toshkent sh.", "Toshkent vil.", "Samarqand", "Farg'ona", "Andijon", 
+    "Namangan", "Buxoro", "Xorazm", "Qashqadaryo", "Surxondaryo", 
+    "Jizzax", "Sirdaryo", "Navoiy", "Qoraqalpog'iston"
+]
 
 # ── /start ──────────────────────────────────────────────────────────────────
 @router.message(Command("start"))
 async def cmd_start(message: Message, state: FSMContext):
     await state.clear()
-    user_id   = message.from_user.id
-    full_name = message.from_user.full_name
-
-    # Register user in Supabase
-    try:
-        from database.supabase_db import db as sdb
-        user = await sdb.get_user(user_id)
-        if not user:
-            await sdb.add_user(user_id, full_name)
-    except Exception as e:
-        logger.warning(f"User register error: {e}")
+    
+    # Check if user already exists
+    tg_id = message.from_user.id
+    user = q("SELECT * FROM platform_users WHERE telegram_id=?", (tg_id,), fetch="one")
+    
+    if user and user.get('is_approved'):
+        welcome = (
+            f"🌟 <b>Xush kelibsiz, {user['full_name']}!</b>\n\n"
+            f"Siz tizimdan muvaffaqiyatli ro'yxatdan o'tgansiz.\n"
+            f"Platformaga kirish uchun quyidagi tugmani bosing:"
+        )
+        return await message.answer(welcome, reply_markup=get_main_menu(), parse_mode="HTML")
+    
+    if user and not user.get('is_approved') and user.get('role') == 'teacher':
+        return await message.answer("⏳ <b>Arizangiz hali ko'rib chiqilmoqda.</b>\n\nAdmin tasdiqlashini kuting. Tasdiqlangach sizga xabar beramiz.", parse_mode="HTML")
 
     welcome_text = (
-        f"👋 <b>Assalomu alaykum, {full_name}!</b>\n\n"
-        f"🚀 <b>Precise Ed-Tech Platformasiga xush kelibsiz!</b>\n\n"
-        f"Agar o'qituvchi bo'lsangiz, ariza qoldiring — "
-        f"tasdiqlangandan so'ng platforma sahifasiga kirish imkoniga ega bo'lasiz."
+        f"👋 <b>Assalomu alaykum!</b>\n\n"
+        f"Precise Ed-Tech platformasiga xush kelibsiz.\n"
+        f"Iltimos, o'zingizga mos ro'yxatdan o'tish turini tanlang:"
     )
     kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="👨‍🏫 O'qituvchi sifatida ariza topshirish", callback_data="apply_teacher")]
+        [InlineKeyboardButton(text="🎓 O'quvchi bo'lib ro'yxatdan o'tish", callback_data="reg_student")],
+        [InlineKeyboardButton(text="👨‍🏫 O'qituvchi bo'lib ariza topshirish", callback_data="reg_teacher")]
     ])
     await message.answer(welcome_text, reply_markup=kb, parse_mode="HTML")
 
-# ── Step 1: Ask fullname ─────────────────────────────────────────────────────
-@router.callback_query(F.data == "apply_teacher")
-async def apply_teacher(callback: CallbackQuery, state: FSMContext):
-    await callback.answer()
-    await callback.message.answer(
-        "📝 <b>1-qadam:</b> Ism va familiyangizni to'liq kiriting:",
-        parse_mode="HTML"
-    )
-    await state.set_state(TeacherRegState.fullname)
+# ── COMMON: FULLNAME ────────────────────────────────────────────────────────
+@router.callback_query(F.data.startswith("reg_"))
+async def start_reg(call: CallbackQuery, state: FSMContext):
+    role = "student" if "student" in call.data else "teacher"
+    await state.update_data(role=role)
+    await state.set_state(RegState.fullname)
+    await call.message.edit_text("📝 Ism va familyangizni kiriting:")
+    await call.answer()
 
-# ── Step 2: Ask category ─────────────────────────────────────────────────────
-@router.message(TeacherRegState.fullname)
-async def teacher_fullname(message: Message, state: FSMContext):
+@router.message(RegState.fullname, F.text)
+async def process_name(message: Message, state: FSMContext):
     await state.update_data(fullname=message.text.strip())
+    data = await state.get_data()
     
-    # Build category keyboard (2 per row)
-    rows = []
-    for i in range(0, len(TEACHER_CATEGORIES), 2):
-        row = []
-        for label, data in TEACHER_CATEGORIES[i:i+2]:
-            row.append(InlineKeyboardButton(text=label, callback_data=data))
-        rows.append(row)
-    
-    kb = InlineKeyboardMarkup(inline_keyboard=rows)
-    await message.answer(
-        "📌 <b>2-qadam:</b> Qaysi fan bo'yicha dars berasiz?",
-        reply_markup=kb, parse_mode="HTML"
-    )
-    await state.set_state(TeacherRegState.category)
-
-# ── Step 3: Ask certificates ─────────────────────────────────────────────────
-@router.callback_query(TeacherRegState.category, F.data.startswith("cat_"))
-async def teacher_category(callback: CallbackQuery, state: FSMContext):
-    await callback.answer()
-    cat_label = next((l for l, d in TEACHER_CATEGORIES if d == callback.data), callback.data)
-    await state.update_data(category=cat_label, category_id=callback.data)
-
-    # Pick certificate options based on category
-    options = CERT_OPTIONS.get(callback.data, CERT_OPTIONS["default"])
-    
-    rows = []
-    for i in range(0, len(options), 2):
-        row = []
-        for label, data in options[i:i+2]:
-            row.append(InlineKeyboardButton(text=label, callback_data=data))
-        rows.append(row)
-
-    kb = InlineKeyboardMarkup(inline_keyboard=rows)
-    await callback.message.edit_text(
-        f"🏅 <b>3-qadam:</b> Sertifikat yoki darajangizni tanlang:",
-        reply_markup=kb, parse_mode="HTML"
-    )
-    await state.set_state(TeacherRegState.certificate)
-
-# ── Step 4: Ask experience text ──────────────────────────────────────────────
-@router.callback_query(TeacherRegState.certificate, F.data.startswith("cert_"))
-async def teacher_certificate(callback: CallbackQuery, state: FSMContext):
-    await callback.answer()
-    # Find label in a flattened version of our dict
-    all_options = []
-    for opts in CERT_OPTIONS.values(): all_options.extend(opts)
-    
-    cert_label = next((l for l, d in all_options if d == callback.data), callback.data)
-    await state.update_data(certificate=cert_label)
-
-    await callback.message.edit_text(
-        "✍️ <b>4-qadam (oxirgi):</b>\n\n"
-        "O'zingiz haqingizda qisqacha ma'lumot qoldiring:\n"
-        "<i>Masalan: 5 yillik tajriba, IELTS 7.5, onlayn dars berish imkoniyati bor...</i>",
-        parse_mode="HTML"
-    )
-    await state.set_state(TeacherRegState.experience)
-
-# ── Step 5: Save to Supabase + notify admins ──────────────────────────────────
-@router.message(TeacherRegState.experience)
-async def teacher_experience(message: Message, state: FSMContext):
-    data      = await state.get_data()
-    fullname  = data.get("fullname", "")
-    category  = data.get("category", "")
-    cert      = data.get("certificate", "")
-    experience= message.text.strip()
-    tg_id     = message.from_user.id
-    uname     = message.from_user.username or ""
-
-    await state.clear()
-
-    try:
-        from database.supabase_db import db as sdb
-        client = await sdb.get_client()
-
-        # Save to Supabase (UPSERT on telegram_id to handle existing users)
-        bio_text = f"Fan: {category} | Sertifikat: {cert} | Tajriba: {experience}"
-        
-        insert_data = {
-            "telegram_id":   tg_id,
-            "username":      f"tg_{tg_id}",
-            "full_name":     fullname,
-            "role":          "teacher",
-            "is_approved":   False,
-            "bio":           bio_text
-        }
-        
-        try:
-            res = await client.table("platform_users").upsert(insert_data, on_conflict="telegram_id").execute()
-        except Exception as e:
-            # Fallback for old schema
-            insert_data.pop("bio", None)
-            res = await client.table("platform_users").upsert(insert_data, on_conflict="telegram_id").execute()
-
-        teacher_db_id = res.data[0]["id"] if res.data else "N/A"
-
+    if data['role'] == "student":
+        # Suggest username for Student
+        clean_name = "".join(filter(str.isalnum, message.text.lower())).replace(" ","")
+        suggested = f"{clean_name}_{secrets.choice(string.digits)}{secrets.choice(string.digits)}"
+        await state.update_data(username=suggested)
+        await state.set_state(RegState.setting_password)
         await message.answer(
-            "✅ <b>Arizangiz muvaffaqiyatli qabul qilindi!</b>\n\n"
-            "Admin tasdiqlashini kuting. Sizga xabar yuboramiz.",
+            f"✅ Ma'lumot qabul qilindi.\n\n"
+            f"👤 Siz uchun login: <code>{suggested}</code>\n"
+            f"🔑 Endi saytga kirish uchun <b>parol</b> o'ylab toping va bu yerga yozing:",
             parse_mode="HTML"
         )
+    else:
+        # Teacher: Ask Phone
+        await state.set_state(RegState.phone)
+        kb = [[KeyboardButton(text="📱 Telefon raqamni yuborish", request_contact=True)]]
+        markup = ReplyKeyboardMarkup(keyboard=kb, resize_keyboard=True, one_time_keyboard=True)
+        await message.answer("📱 Telefon raqamingizni yuboring (pastdagi tugmani bosing):", reply_markup=markup)
 
-        # Notify admins using background task for speed
-        async def notify():
-            text = (
-                f"👨‍🏫 <b>Yangi o'qituvchi arizasi!</b>\n\n"
-                f"👤 Ism: <b>{fullname}</b>\n"
-                f"📌 Fan: {category}\n"
-                f"🏅 Level/Cert: {cert}\n"
-                f"💬 Tajriba: {experience}\n"
-                f"🔗 TG: @{uname} (<code>{tg_id}</code>)"
-            )
-            kb = InlineKeyboardMarkup(inline_keyboard=[[
-                InlineKeyboardButton(text="✅ Tasdiqlash", callback_data=f"approve_{teacher_db_id}_{tg_id}"),
-                InlineKeyboardButton(text="❌ Rad etish",  callback_data=f"reject_{teacher_db_id}_{tg_id}")
-            ]])
-            for aid in ADMIN_IDS:
-                try: await message.bot.send_message(aid, text, reply_markup=kb, parse_mode="HTML")
-                except: pass
-        
-        asyncio.create_task(notify())
-
-    except Exception as e:
-        err_detail = str(e)
-        logger.error(f"Teacher reg error: {err_detail}")
-        if message.from_user.id == 7021334895 or message.from_user.id in ADMIN_IDS:
-            await message.answer(f"⚠️ <b>DB Error (Debug):</b>\n<code>{err_detail[:400]}</code>", parse_mode="HTML")
-        else:
-            await message.answer("⚠️ Texnik xatolik (DB). Iltimos, admin @ibrohmwv ga yozing.")
-
-# ── Admin: Approve ────────────────────────────────────────────────────────────
-@router.callback_query(F.data.startswith("approve_"))
-async def approve_teacher(callback: CallbackQuery):
-    if callback.from_user.id not in ADMIN_IDS:
-        return await callback.answer("❌ Siz admin emassiz!")
+@router.message(RegState.phone, (F.contact | F.text))
+async def process_phone(message: Message, state: FSMContext):
+    phone = message.contact.phone_number if message.contact else message.text
+    await state.update_data(phone=phone)
     
-    parts = callback.data.split("_")
-    teacher_db_id = parts[1]
-    tg_id         = int(parts[2])
-
-    try:
-        from database.supabase_db import db as sdb
-        import secrets, string
-        client = await sdb.get_client()
-
-        # Generate username + password
-        username = f"teacher_{tg_id}"
-        password = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(10))
-
-        from passlib.context import CryptContext
-        pwd_ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
-        hashed  = pwd_ctx.hash(password[:72])
-
-        await client.table("platform_users").update({
-            "is_approved":   True,
-            "username":      username,
-            "password_hash": hashed
-        }).eq("id", teacher_db_id).execute()
-
-        # Notify the teacher
-        try:
-            await callback.bot.send_message(
-                tg_id,
-                f"🎉 <b>Tabriklaymiz! Arizangiz tasdiqlandi!</b>\n\n"
-                f"Saytga kirish ma'lumotlaringiz:\n"
-                f"🔑 Login: <code>{username}</code>\n"
-                f"🔒 Parol: <code>{password}</code>\n\n"
-                f"🌐 Sayt: https://ibrohmwvgmai-filmflowbot.hf.space",
-                parse_mode="HTML"
-            )
-        except Exception as e:
-            logger.warning(f"Teacher notify error: {e}")
-
-        await callback.message.edit_text(
-            callback.message.text + "\n\n✅ <b>TASDIQLANDI</b>", parse_mode="HTML"
-        )
-        await callback.answer("✅ O'qituvchi tasdiqlandi!")
-
-    except Exception as e:
-        logger.error(f"Approve error: {e}")
-        await callback.answer("❌ Xatolik yuz berdi")
-
-# ── Admin: Reject ─────────────────────────────────────────────────────────────
-@router.callback_query(F.data.startswith("reject_"))
-async def reject_teacher(callback: CallbackQuery):
-    if callback.from_user.id not in ADMIN_IDS:
-        return await callback.answer("❌ Siz admin emassiz!")
+    await state.set_state(RegState.region)
+    kb = []
+    for r in REGIONS_LIST:
+        kb.append([InlineKeyboardButton(text=r, callback_data=f"reg_loc_{r[:10]}")])
     
-    parts = callback.data.split("_")
-    teacher_db_id = parts[1]
-    tg_id         = int(parts[2])
+    # Simple chunking for regions if needed, but let's just list them
+    markup = InlineKeyboardMarkup(inline_keyboard=kb)
+    await message.answer("📍 Viloyatingizni tanlang:", reply_markup=markup)
 
-    try:
-        from database.supabase_db import db as sdb
-        client = await sdb.get_client()
-        await client.table("platform_users").delete().eq("id", teacher_db_id).execute()
+@router.callback_query(RegState.region, F.data.startswith("reg_loc_"))
+async def process_region(call: CallbackQuery, state: FSMContext):
+    region_raw = call.data.replace("reg_loc_", "")
+    # Find full region name
+    region = next((r for r in REGIONS_LIST if r.startswith(region_raw)), region_raw)
+    await state.update_data(region=region)
+    await state.set_state(RegState.district)
+    
+    # Generic districts or popular ones
+    districts = ["Markaz", "1-tuman", "2-tuman", "Shahar markazi", "Boshqa (Yozish)"]
+    kb = []
+    for d in districts:
+        kb.append([InlineKeyboardButton(text=d, callback_data=f"dist_{d[:10]}")])
+    
+    markup = InlineKeyboardMarkup(inline_keyboard=kb)
+    await call.message.edit_text(f"🏙 <b>{region}</b> tanlandi.\n\nEndi <b>tuman/shahar</b>ni tanlang:", reply_markup=markup, parse_mode="HTML")
+    await call.answer()
 
-        try:
-            await callback.bot.send_message(
-                tg_id,
-                "😔 <b>Afsuski, arizangiz rad etildi.</b>\n\n"
-                "Sababini bilish uchun @ibrohmwv ga murojaat qiling.",
-                parse_mode="HTML"
-            )
+@router.callback_query(RegState.district, F.data.startswith("dist_"))
+async def process_dist_btn(call: CallbackQuery, state: FSMContext):
+    dist_raw = call.data.replace("dist_", "")
+    if "Yozish" in dist_raw:
+        await call.message.edit_text("📝 Tuman/shahar nomini yozib yuboring:")
+        return await call.answer()
+    
+    await state.update_data(district=dist_raw)
+    await state.set_state(RegState.school)
+    
+    # Schools inline
+    kb = []
+    temp_row = []
+    for i in range(1, 11):
+        temp_row.append(InlineKeyboardButton(text=f"{i}", callback_data=f"sch_{i}"))
+        if len(temp_row) == 5:
+            kb.append(temp_row); temp_row = []
+    kb.append([InlineKeyboardButton(text="Boshqa (Yozish)", callback_data="sch_other")])
+    
+    markup = InlineKeyboardMarkup(inline_keyboard=kb)
+    await call.message.edit_text("🏫 <b>Maktab raqami</b>ni tanlang yoki yozing:", reply_markup=markup, parse_mode="HTML")
+    await call.answer()
+
+@router.message(RegState.district, F.text)
+async def process_dist_text(message: Message, state: FSMContext):
+    await state.update_data(district=message.text.strip())
+    await state.set_state(RegState.school)
+    # Give same school keyboard
+    kb = []
+    temp_row = []
+    for i in range(1, 11):
+        temp_row.append(InlineKeyboardButton(text=f"{i}", callback_data=f"sch_{i}"))
+        if len(temp_row) == 5:
+            kb.append(temp_row); temp_row = []
+    kb.append([InlineKeyboardButton(text="Boshqa (Yozish)", callback_data="sch_other")])
+    markup = InlineKeyboardMarkup(inline_keyboard=kb)
+    await message.answer("🏫 Maktab raqamini tanlang yoki yozing:", reply_markup=markup)
+
+@router.callback_query(RegState.school, F.data.startswith("sch_"))
+async def process_school_btn(call: CallbackQuery, state: FSMContext):
+    sch = call.data.replace("sch_", "")
+    if sch == "other":
+        await call.message.edit_text("📝 Maktab raqami yoki nomini yozib yuboring:")
+        return await call.answer()
+    
+    await state.update_data(school=f"{sch}-maktab")
+    await state.set_state(RegState.category)
+    rows = []
+    for t, v in TEACHER_CATEGORIES: rows.append([InlineKeyboardButton(text=t, callback_data=v)])
+    markup = InlineKeyboardMarkup(inline_keyboard=rows)
+    await call.message.edit_text("📚 Qaysi fan bo'yicha dars berasiz?", reply_markup=markup)
+    await call.answer()
+
+@router.message(RegState.school, F.text)
+async def process_school_text(message: Message, state: FSMContext):
+    await state.update_data(school=message.text.strip())
+    await state.set_state(RegState.category)
+    rows = []
+    for t, v in TEACHER_CATEGORIES: rows.append([InlineKeyboardButton(text=t, callback_data=v)])
+    markup = InlineKeyboardMarkup(inline_keyboard=rows)
+    await message.answer("📚 Qaysi fan bo'yicha dars berasiz?", reply_markup=markup)
+
+@router.callback_query(RegState.category)
+async def process_cat(call: CallbackQuery, state: FSMContext):
+    cat_text = next((t for t, v in TEACHER_CATEGORIES if v == call.data), call.data)
+    await state.update_data(category=cat_text)
+    await state.set_state(RegState.experience)
+    await call.message.edit_text("⏳ Mutaxassislik bo'yicha necha yillik tajribangiz bor?")
+    await call.answer()
+
+@router.message(RegState.experience, F.text)
+async def process_exp(message: Message, state: FSMContext):
+    exp = message.text
+    data = await state.get_data()
+    tg_id = message.from_user.id
+    
+    admin_text = (
+        f"👨‍🏫 <b>Yangi o'qituvchi arizasi:</b>\n\n"
+        f"👤 Ism: {data['fullname']}\n"
+        f"📱 Tel: {data['phone']}\n"
+        f"📍 Viloyat: {data.get('region')}\n"
+        f"🏙 Tuman: {data.get('district')}\n"
+        f"🏫 Maktab: {data.get('school')}\n"
+        f"📚 Fan: {data['category']}\n"
+        f"⏳ Tajriba: {exp}\n"
+        f"🆔 ID: <code>{tg_id}</code>"
+    )
+    kb = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="✅ Tasdiqlash", callback_data=f"adm_app_{tg_id}"),
+        InlineKeyboardButton(text="❌ Rad etish", callback_data=f"adm_rej_{tg_id}")
+    ]])
+    
+    for aid in ADMIN_IDS:
+        try: await message.bot.send_message(aid, admin_text, reply_markup=kb, parse_mode="HTML")
         except: pass
+        
+    # Temporary save info to local DB for approval phase
+    bio_text = f"Tel: {data['phone']} | {data.get('region')} | {data.get('district')} | {data.get('school')} | {data['category']} | {exp} yillik tajriba"
+    execute(
+        "INSERT OR REPLACE INTO platform_users (username, full_name, role, is_approved, telegram_id, bio) VALUES (?,?,?,?,?,?)",
+        (f"pending_{tg_id}", data['fullname'], "teacher", 0, tg_id, bio_text)
+    )
+    
+    await state.clear()
+    await message.answer("✅ <b>Arizangiz muvaffaqiyatli topshirildi!</b>\n\nAdmin tasdiqlashini kuting. Sizga xabar beramiz.", parse_mode="HTML")
 
-        await callback.message.edit_text(
-            callback.message.text + "\n\n❌ <b>RAD ETILDI</b>", parse_mode="HTML"
+# ── ADMIN ACTIONS ───────────────────────────────────────────────────────────
+@router.callback_query(F.data.startswith("adm_app_"))
+async def admin_approve(call: CallbackQuery):
+    tg_id = int(call.data.split("_")[2])
+    
+    # Update DB to approved
+    execute("UPDATE platform_users SET is_approved=1 WHERE telegram_id=?", (tg_id,))
+    
+    # Inform teacher to set password
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🔑 Parol belgilash", callback_data="setup_pass")]])
+    try:
+        await call.bot.send_message(tg_id, "🎉 <b>Tabriklaymiz! Arizangiz tasdiqlandi.</b>\n\nEndi saytga kirish uchun parol belgilashingiz kerak:", reply_markup=kb, parse_mode="HTML")
+        await call.message.edit_text(call.message.text + "\n\n✅ Tasdiqlandi!")
+    except:
+        await call.answer("O'qituvchiga xabar yuborib bo'lmadi!")
+    await call.answer()
+
+@router.callback_query(F.data == "setup_pass")
+async def setup_pass_start(call: CallbackQuery, state: FSMContext):
+    # Check if teacher exists in pending state
+    user = q("SELECT * FROM platform_users WHERE telegram_id=?", (call.from_user.id,), fetch="one")
+    if not user: return await call.answer("Xatolik! Foydalanuvchi topilmadi.")
+    
+    suggested = f"teacher_{call.from_user.id % 10000}"
+    await state.update_data(role="teacher", fullname=user['full_name'], username=suggested)
+    await state.set_state(RegState.setting_password)
+    await call.message.edit_text(f"👤 Sizning loginingiz: <code>{suggested}</code>\n\n🔑 <b>Parol yozing:</b>", parse_mode="HTML")
+    await call.answer()
+
+# ── FINISH REGISTRATION (PASSWORD) ──────────────────────────────────────────
+@router.message(RegState.setting_password, F.text)
+async def finish_reg(message: Message, state: FSMContext):
+    password = message.text.strip()
+    if len(password) < 5:
+        return await message.answer("⚠ Parol juda qisqa. Kamida 5 ta belgi yozing.")
+    
+    data = await state.get_data()
+    from database.supabase_db import db as sdb
+    
+    pwd_hash = hash_pw(password)
+    tg_id = message.from_user.id
+    
+    try:
+        # Save to DBs
+        await sdb.add_platform_user(data['username'], data['fullname'], data['role'], pwd_hash, True, telegram_id=tg_id)
+        execute(
+            "INSERT OR REPLACE INTO platform_users (username, full_name, role, password_hash, is_approved, telegram_id) VALUES (?,?,?,?,?,?)",
+            (data['username'], data['fullname'], data['role'], pwd_hash, 1, tg_id)
         )
-        await callback.answer("❌ Rad etildi")
-
+        
+        await message.answer(
+            f"🎊 <b>Muvaffaqiyatli ro'yxatdan o'tdingiz!</b>\n\n"
+            f"👤 Login: <code>{data['username']}</code>\n"
+            f"🔑 Parol: <i>Siz kiritgan parol</i>\n\n"
+            f"Endi saytdan pastdagi menyu orqali doimiy foydalanishingiz mumkin:",
+            reply_markup=get_main_menu(),
+            parse_mode="HTML"
+        )
+        await state.clear()
     except Exception as e:
-        logger.error(f"Reject error: {e}")
-        await callback.answer("❌ Xatolik")
+        logger.error(f"Reg Error: {e}")
+        await message.answer("❌ Saqlashda xatolik yuz berdi. Iltimos qayta urinib ko'ring.")
+
+# ── MAIN MENU HANDLERS ─────────────────────────────────────────────────────
+@router.message(F.text == "🌐 Platformaga kirish")
+async def enter_platform(message: Message):
+    kb = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="🚀 Saytni ochish", web_app=WebAppInfo(url="https://ibrohmwvgmai-filmflowbot.hf.space"))
+    ]])
+    await message.answer("Platformaga kirish uchun quyidagi tugmani bosing:", reply_markup=kb)
+
+@router.message(F.text == "👤 Hisobim")
+async def show_account(message: Message):
+    user = q("SELECT * FROM platform_users WHERE telegram_id=?", (message.from_user.id,), fetch="one")
+    if not user:
+        return await message.answer("Siz hali ro'yxatdan o'tmagansiz. /start bosing.")
+    
+    role_uz = "O'quvchi" if user['role'] == "student" else "O'qituvchi"
+    text = (
+        f"👤 <b>Sizning profilingiz:</b>\n\n"
+        f"📝 Ism: {user['full_name']}\n"
+        f"🆔 Login: <code>{user['username']}</code>\n"
+        f"🎭 Rol: {role_uz}\n\n"
+        f"💡 <i>Eslatma: Parol xavfsizlik yuzasidan bu yerda ko'rsatilmaydi.</i>"
+    )
+    await message.answer(text, parse_mode="HTML")

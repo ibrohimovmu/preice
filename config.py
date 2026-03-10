@@ -13,6 +13,12 @@ TOKEN = EDTECH_TOKEN
 ADMIN_ID = int(os.getenv("ADMIN_ID", "7021334895"))
 ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "7021334895").split(",")]
 
+# API Keys
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+ALT_AI_KEY = os.getenv("ALT_AI_KEY")
+SEC_AI_KEY = os.getenv("SEC_AI_KEY")
+
 # AI Config
 ZAI_API_KEY = os.getenv("ZAI_API_KEY")
 ZAI_BASE_URL = os.getenv("ZAI_BASE_URL", "https://text.pollinations.ai/openai")

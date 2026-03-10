@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qo'llanma - Precise Ed-Tech</title>
+    <link rel="stylesheet" href="/static/style.css?v=40">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .guide-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .guide-section {
+            margin-bottom: 40px;
+            scroll-margin-top: 100px;
+        }
+        .guide-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            transition: var(--transition);
+        }
+        .guide-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-md);
+        }
+        .step-num {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .video-placeholder {
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+        .nav-sticky {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+        @media (max-width: 992px) {
+            .guide-layout { flex-direction: column; }
+            .nav-sticky { position: static; margin-bottom: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    
+    <div class="guide-container">
+        <header style="margin-bottom: 50px; text-align: center;">
+            <button onclick="window.history.back()" class="btn btn-ghost" style="margin-bottom: 24px;">
+                <i data-lucide="arrow-left" style="width:18px"></i> Orqaga qaytish
+            </button>
+            <h1 style="font-size: 42px; font-weight: 900; background: var(--gradient-primary); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                Platformadan foydalanish qo'llanmasi
+            </h1>
+            <p style="color: var(--text-secondary); margin-top: 10px; font-size: 18px;">
+                Precise Ed-Tech bilan ta'limni yangi bosqichga olib chiqing
+            </p>
+        </header>
+
+        <div class="guide-layout" style="display: flex; gap: 40px;">
+            <!-- Content Nav -->
+            <aside class="nav-sticky" style="flex: 0 0 240px;">
+                <div class="glass-card" style="padding: 20px;">
+                    <h3 style="font-size: 14px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px;">Mundarija</h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <a href="#reg" class="nav-item">🚀 Ro'yxatdan o'tish</a>
+                        <a href="#ai" class="nav-item">🤖 AI bilan ishlash</a>
+                        <a href="#classes" class="nav-item">👥 Guruhlar</a>
+                        <a href="#mobile" class="nav-item">📱 Mobil ilova</a>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main style="flex: 1;">
+                <!-- Section 1 -->
+                <section id="reg" class="guide-section animate-fadeIn">
+                    <div class="guide-card">
+                        <div class="step-num">1</div>
+                        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
+                            <i data-lucide="user-plus" style="color: var(--primary-light)"></i> Ro'yxatdan o'tish va Kirish
+                        </h2>
+                        <div style="color: var(--text-secondary); line-height: 1.8;">
+                            <p>Platformaga kirishning eng oson yo'li — <b>Telegram bot</b> orqali ro'yxatdan o'tishdir.</p>
+                            <ul style="margin: 16px 0; padding-left: 20px; list-style: disc;">
+                                <li>Botga kiring va <b>"O'qituvchi bo'lib ariza topshirishi"</b>ni tanlang.</li>
+                                <li>Ism, viloyat, tuman va maktabingizni tanlang.</li>
+                                <li>Admin arizangizni tasdiqlagach, botga xabar keladi.</li>
+                                <li>Botda <b>"Parol belgilash"</b> tugmasi orqali sayt uchun parol o'rnating.</li>
+                            </ul>
+                            <p>Endi saytga o'tib, botdagi login va o'zingiz tanlagan parol bilan kirishingiz mumkin.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 2 -->
+                <section id="ai" class="guide-section animate-fadeIn" style="animation-delay: 0.1s;">
+                    <div class="guide-card">
+                        <div class="step-num">2</div>
+                        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
+                            <i data-lucide="sparkles" style="color: var(--secondary)"></i> Sun'iy Intellekt (AI) yordamida dars tayyorlash
+                        </h2>
+                        <div style="color: var(--text-secondary); line-height: 1.8;">
+                            <p>Precise AI o'qituvchilarning vaqtini 10 barobar tejaydi:</p>
+                            <ul style="margin: 16px 0; padding-left: 20px; list-style: disc;">
+                                <li><b>Mavzu:</b> Dars mavzusini yozing (masalan: "Fotosintez jarayoni").</li>
+                                <li><b>Generatsiya:</b> Tugmani bosing va 5-10 soniya kuting.</li>
+                                <li><b>Natija:</b> Tizim sizga to'liq dars rejasi, nazariy qism, testlar va uy vazifasini tayyorlab beradi.</li>
+                                <li><b>YouTube:</b> AI avtomatik ravishda mavzuga doir eng yaxshi videolarni ham topib biriktiradi.</li>
+                            </ul>
+                            <div class="video-placeholder">
+                                <i data-lucide="play-circle" style="width: 48px; height: 48px;"></i>
+                                <span style="margin-left: 10px;">Video qo'llanma yaqinda qo'shiladi</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3 -->
+                <section id="classes" class="guide-section animate-fadeIn" style="animation-delay: 0.2s;">
+                    <div class="guide-card">
+                        <div class="step-num">3</div>
+                        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
+                            <i data-lucide="users" style="color: var(--accent)"></i> Guruhlar va O'quvchilar bilan ishlash
+                        </h2>
+                        <div style="color: var(--text-secondary); line-height: 1.8;">
+                            <p>O'z virtual sinfingizni yarating:</p>
+                            <ol style="margin: 16px 0; padding-left: 20px; list-style: decimal;">
+                                <li>"Yangi guruh" tugmasini bosing va fan nomini yozing.</li>
+                                <li>Guruh ichiga kiring va <b>Taklif kodi</b>ni (masalan: FIZ-ABC12) nusxalab o'quvchilaringizga tarqating.</li>
+                                <li>O'quvchilar bot orqali kirib, shu kodni kiritishsa, avtomatik guruhga qo'shilishadi.</li>
+                                <li>Siz ularga ball berishingiz, darslar o'tishingiz va chatda muloqot qilishingiz mumkin.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 4 -->
+                <section id="mobile" class="guide-section animate-fadeIn" style="animation-delay: 0.3s;">
+                    <div class="guide-card">
+                        <div class="step-num">4</div>
+                        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 12px;">
+                            <i data-lucide="smartphone" style="color: var(--success)"></i> Ilova qilib o'rnatish (PWA)
+                        </h2>
+                        <div style="color: var(--text-secondary); line-height: 1.8;">
+                            <p>Precise'ni telefoningizga ilova kabi o'rnatib olish juda oson:</p>
+                            <p style="margin-top: 12px;"><b>Android (Chrome):</b> Brauzerda uch nuqtani bosing va "Ilovani o'rnatish" (Install App) ni tanlang.</p>
+                            <p style="margin-top: 12px;"><b>iPhone (Safari):</b> Pastdagi "Ulashish" (Share) tugmasini bosing va "Home ekraniga qo'shish" (Add to Home Screen) ni tanlang.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer style="margin-top: 60px; text-align: center; color: var(--text-muted); padding-bottom: 40px;">
+            <p>© 2026 Precise Ed-Tech. Barcha huquqlar himoyalangan.</p>
+        </footer>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

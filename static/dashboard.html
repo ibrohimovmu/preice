@@ -78,11 +78,6 @@
         .dash-avatar {
             width: 56px;
             height: 56px;
-            border-radius: 50%;
-            background: var(--gradient-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
             font-size: 22px;
             font-weight: 700;
             flex-shrink: 0;
@@ -94,6 +89,110 @@
             height: 100%;
             object-fit: cover;
         }
+
+        /* UIverse forward button */
+        .btn-fwd {
+            background: #a370f0;
+            color: white;
+            font-family: inherit;
+            padding: 0.3em;
+            padding-left: 1em;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 0.9em;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: inset 0 0 1.6em -0.6em #714da6;
+            overflow: hidden;
+            position: relative;
+            height: 2.4em;
+            padding-right: 2.8em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-fwd .ico {
+            background: white;
+            margin-left: 0.8em;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 1.9em;
+            width: 1.9em;
+            border-radius: 0.6em;
+            box-shadow: 0.1em 0.1em 0.6em 0.2em #7b52b9;
+            right: 0.25em;
+            transition: all 0.3s;
+        }
+
+        .btn-fwd:hover .ico {
+            width: calc(100% - 0.5em);
+        }
+
+        .btn-fwd .ico svg {
+            width: 1em;
+            transition: transform 0.3s;
+            color: #7b52b9;
+        }
+
+        .btn-fwd:hover .ico svg {
+            transform: translateX(0.1em);
+        }
+
+        .btn-fwd:active {
+            transform: scale(0.97);
+        }
+
+        /* UIverse back button */
+        .btn-bk {
+            background: white;
+            border-radius: 0.9em;
+            height: 2.4em;
+            position: relative;
+            color: #111;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            border: none;
+            cursor: pointer;
+            overflow: hidden;
+            padding-left: 2.8em;
+            padding-right: 0.8em;
+            transition: all 0.3s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn-bk .sl {
+            background: #7C3AED;
+            border-radius: 0.6em;
+            height: 1.9em;
+            width: 1.9em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: 3px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            transition: width 0.5s;
+            white-space: nowrap;
+        }
+
+        .btn-bk:hover .sl {
+            width: calc(100% - 6px);
+        }
+
+        .btn-bk:active {
+            transform: scale(0.97);
+        }
     </style>
 </head>
 
@@ -103,6 +202,9 @@
     <!-- Mobile header -->
     <div class="mobile-header">
         <div style="display:flex;align-items:center;gap:10px">
+            <button onclick="window.history.back()" style="background:none;border:none;color:var(--text-secondary);padding:4px">
+                <i data-lucide="arrow-left" style="width:22px;height:22px"></i>
+            </button>
             <div class="sidebar-logo-icon" style="width:32px;height:32px;font-size:14px">P</div>
             <span style="font-weight:800">Precise.</span>
         </div>
@@ -135,13 +237,13 @@
                 </div>
                 <div class="nav-section">
                     <div class="nav-section-label">Asboblar</div>
-                    <a href="ai-lesson.html" class="nav-item">
+                    <a href="ai-lesson.html" class="nav-item" id="aiToolNav" onclick="toggleSidebar()">
                         <i data-lucide="sparkles" class="nav-icon"></i> AI Dars tayyorlash
                     </a>
-                    <a href="spin.html" class="nav-item">
+                    <a href="spin.html" class="nav-item" onclick="toggleSidebar()">
                         <i data-lucide="dices" class="nav-icon"></i> Baraban o'yini
                     </a>
-                    <a href="video-call.html" class="nav-item">
+                    <a href="video-call.html" class="nav-item" onclick="toggleSidebar()">
                         <i data-lucide="video" class="nav-icon"></i> Video dars
                     </a>
                 </div>
@@ -162,9 +264,9 @@
                     </div>
                     <i data-lucide="chevron-right" style="color:var(--text-muted);width:16px"></i>
                 </div>
-                <button onclick="logout()" class="btn btn-ghost btn-sm"
-                    style="width:100%;margin-top:8px;justify-content:center">
-                    <i data-lucide="log-out" style="width:16px"></i> Chiqish
+                <button onclick="logout()" class="btn-bk" style="width:100%;margin-top:8px;">
+                    <span class="sl"><i data-lucide="log-out" style="width:14px;color:white"></i></span>
+                    Chiqish
                 </button>
             </div>
         </aside>
@@ -172,11 +274,20 @@
         <!-- Main -->
         <main class="main-content">
             <div class="page-header animate-fadeIn">
-                <div>
-                    <h1 class="page-title">Dashboard <span id="waveEmoji">👋</span></h1>
-                    <p class="page-subtitle" id="subtitleText">Bugungi darslaringiz va statistika</p>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <button onclick="window.history.back()" class="btn btn-ghost btn-sm sm:hidden">
+                        <i data-lucide="arrow-left" style="width: 18px;"></i>
+                    </button>
+                    <div>
+                        <h1 class="page-title">Dashboard <span id="waveEmoji">👋</span></h1>
+                        <p class="page-subtitle" id="subtitleText">Xush kelibsiz, Precise platformasiga!</p>
+                    </div>
                 </div>
-                <div id="headerActions"></div>
+                <div id="headerActions">
+                    <button onclick="window.history.back()" class="btn btn-ghost btn-sm">
+                        <i data-lucide="arrow-left" style="width:18px"></i> Orqaga
+                    </button>
+                </div>
             </div>
 
             <div class="page-body">
@@ -282,8 +393,6 @@
     <script>
         lucide.createIcons();
         const token = localStorage.getItem('precise_token');
-        if (!token) window.location.href = 'auth.html';
-
         let me = null;
 
         function toggleSidebar() {
@@ -292,57 +401,97 @@
         }
 
         async function init() {
+            if (!token) { window.location.href = '/'; return; }
+            
+            // Show loading state
+            document.getElementById('dashName').innerText = "Yuklanmoqda...";
+            
             try {
-                const res = await fetch('/api/users/me', { headers: { Authorization: `Bearer ${token}` } });
-                if (!res.ok) { logout(); return; }
-                const j = await res.json();
-                me = j.data;
+                // Fetch basic user data and stats concurrently to avoid "lag bags"
+                const [userRes, classroomRes] = await Promise.all([
+                    fetch('/api/users/me', { headers: { Authorization: `Bearer ${token}` } }),
+                    fetch('/api/classrooms', { headers: { Authorization: `Bearer ${token}` } })
+                ]);
 
-                // Update UI
-                const initials = (me.full_name || '?').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
-                document.getElementById('dashName').innerText = me.full_name;
-                document.getElementById('sidebarName').innerText = me.full_name;
-                document.getElementById('dashAvatar').innerText = initials;
-                document.getElementById('sidebarAvatar').innerText = initials;
-
-                if (me.avatar_url) {
-                    const img = `<img src="${me.avatar_url}" alt="avatar">`;
-                    document.getElementById('dashAvatar').innerHTML = img;
-                    document.getElementById('sidebarAvatar').innerHTML = img;
+                if (!userRes.ok) {
+                    if (userRes.status === 401) { logout(); }
+                    return;
                 }
 
-                const roleMap = { 'teacher': "O'qituvchi", 'student': "O'quvchi", 'admin': "Admin" };
-                document.getElementById('dashRole').innerText = roleMap[me.role] || me.role;
-                document.getElementById('sidebarRole').innerText = roleMap[me.role] || me.role;
+                const userData = await userRes.json();
+                me = userData.data;
+                const cloudClassrooms = (await classroomRes.json()).data || [];
 
-                // Approval check
-                if (me.role === 'teacher' && me.is_approved === 0) {
-                    document.getElementById('pendingBanner').style.display = 'flex';
-                }
-
-                // Stats
-                if (me.role === 'teacher') {
-                    document.getElementById('sc1').innerText = me.classes ?? 0;
-                    document.getElementById('sl1').innerText = 'Guruhlar';
-                    document.getElementById('sc2').innerText = me.students ?? 0;
-                    document.getElementById('sl2').innerText = "O'quvchilar";
-                    document.getElementById('headerActions').innerHTML = `<button class="btn btn-primary btn-sm" onclick="openModal('createModal')"><i data-lucide="plus"></i> Yangi guruh</button>`;
-                    document.getElementById('classActions').innerHTML = `<button class="btn btn-ghost btn-sm" onclick="openModal('createModal')"><i data-lucide="plus"></i></button>`;
-                    document.getElementById('adminNav').style.display = 'block';
-                } else {
-                    document.getElementById('sc1').innerText = me.classes ?? 0;
-                    document.getElementById('sl1').innerText = 'Guruhlar';
-                    document.getElementById('sc2').innerText = me.total_score ?? 0;
-                    document.getElementById('sl2').innerText = 'Umumiy ball';
-                    document.getElementById('headerActions').innerHTML = `<button class="btn btn-primary btn-sm" onclick="openModal('joinModal')"><i data-lucide="log-in"></i> Guruhga qo'shilish</button>`;
-                    document.getElementById('classActions').innerHTML = `<button class="btn btn-ghost btn-sm" onclick="openModal('joinModal')"><i data-lucide="log-in"></i></button>`;
-                }
-
+                // Update UI concurrently
+                updateUserUI(me);
+                renderClassrooms(cloudClassrooms);
+                
                 lucide.createIcons();
-                loadClassrooms();
             } catch (e) {
-                console.error(e);
+                console.error("Init Error:", e);
+                toast("📡 Bog'lanishda xatolik", "error");
             }
+        }
+
+        function updateUserUI(me) {
+            const initials = (me.full_name || '?').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('dashName').innerText = me.full_name;
+            document.getElementById('sidebarName').innerText = me.full_name;
+            document.getElementById('dashAvatar').innerText = initials;
+            document.getElementById('sidebarAvatar').innerText = initials;
+
+            if (me.avatar_url) {
+                const img = `<img src="${me.avatar_url}" alt="avatar">`;
+                document.getElementById('dashAvatar').innerHTML = img;
+                document.getElementById('sidebarAvatar').innerHTML = img;
+            }
+
+            const roleMap = { 'teacher': "O'qituvchi", 'student': "O'quvchi", 'admin': "Admin" };
+            const roleUz = roleMap[me.role] || me.role;
+            document.getElementById('dashRole').innerText = roleUz;
+            document.getElementById('sidebarRole').innerText = roleUz;
+
+            if (me.role === 'teacher' && me.is_approved === 0) {
+                document.getElementById('pendingBanner').style.display = 'flex';
+            }
+
+            // Role-specific layout
+            if (me.role === 'teacher') {
+                document.getElementById('sc1').innerText = me.classes ?? 0;
+                document.getElementById('sc2').innerText = me.students ?? 0;
+                document.getElementById('adminNav').style.display = 'block';
+                document.getElementById('classActions').innerHTML = `<button class="btn btn-primary btn-sm" onclick="openModal('createModal')"><i data-lucide="plus" style="width:14px"></i> Guruh ochish</button>`;
+            } else {
+                document.getElementById('sc1').innerText = me.classes ?? 0;
+                document.getElementById('sc2').innerText = me.total_score ?? 0;
+                document.getElementById('sl2').innerText = 'Umumiy ball';
+                document.getElementById('classActions').innerHTML = `<button class="btn btn-primary btn-sm" onclick="openModal('joinModal')"><i data-lucide="log-in" style="width:14px"></i> Qo'shilish</button>`;
+                document.getElementById('aiToolNav').style.display = 'none';
+            }
+        }
+
+        function renderClassrooms(classes) {
+            const box = document.getElementById('classroomsList');
+            if (!classes.length) {
+                box.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted)">
+                    <div style="font-size:48px;margin-bottom:16px">📚</div>
+                    <b style="color:var(--text-primary)">Hali guruh yo'q</b>
+                </div>`;
+                return;
+            }
+
+            box.innerHTML = `<div style="display:grid;gap:12px">` + classes.map(c => `
+                <div class="glass-card" style="padding:16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="window.location.href='classroom.html?id=${c.id}'">
+                    <div style="display:flex;align-items:center;gap:14px">
+                        <div style="width:44px;height:44px;border-radius:12px;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700">${c.subject?.[0] || '📚'}</div>
+                        <div>
+                            <div style="font-weight:700;font-size:15px">${c.name}</div>
+                            <div style="color:var(--text-muted);font-size:12px">${c.subject}</div>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" style="color:var(--text-muted);width:18px"></i>
+                </div>`).join('') + '</div>';
+            lucide.createIcons();
         }
 
         async function loadClassrooms() {
@@ -425,7 +574,7 @@
 
         function logout() {
             localStorage.clear();
-            window.location.href = 'auth.html';
+            window.location.href = 'index.html';
         }
 
         function toast(msg, type = 'success') {

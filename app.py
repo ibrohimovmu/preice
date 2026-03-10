@@ -1,11 +1,11 @@
-# ─── THE ULTIMATE MONOLITHIC RESILIENCE PATCH (v98-PREMIUM) ──────────────────
+# ─── THE ULTIMATE MONOLITHIC RESILIENCE PATCH (v110-SUPREME) ──────────────────
 import socket, aiohttp, httpx, requests, logging, os, sys, time, sqlite3, uuid, asyncio, certifi
 
-# THE "IMMORTAL" NETWORK MAP (v98 - Premium Routing)
+# THE "IMMORTAL" NETWORK MAP (v110 - Hardcoded Routing)
 NET_MAP = {
     'api.telegram.org': '149.154.167.220',
     'yitxzokckddnqctufaei.supabase.co': '172.64.149.246',
-    'api.groq.com': '104.18.42.236',
+    'api.groq.com': '104.18.42.238',
     'huggingface.co': '65.9.46.108',
     'yoyomedia.in': '104.26.4.58',
     'text.pollinations.ai': '104.22.4.152',
@@ -18,58 +18,63 @@ def apply_global_patch():
         print("🚀 [NETWORK] Native mode (No patch required).", flush=True)
         return
 
-    print("🛡️ [NETWORK] Applying Resilience Patch (Hugging Face Mode)...", flush=True)
+    print("🛡️ [NETWORK] Applying Supreme Resilience (v110-SUPREME)...", flush=True)
     hosts = list(NET_MAP.keys())
 
-    # 1. AIOHTTP (Telegram/Aiogram)
-    _orig_aio = aiohttp.ClientSession._request
-    def _patched_aio(self, method, str_or_url, **kwargs):
-        u = str(str_or_url)
+    # 1. AIOHTTP (Telegram/Aiogram) - DISABLE SSL ON PATCHED
+    _orig_create_conn = aiohttp.connector.TCPConnector._create_connection
+    async def _patched_create_conn(self, req, traces, timeout):
         for h in hosts:
-            if h in u:
-                u = u.replace(h, NET_MAP[h])
-                kwargs.setdefault('headers', {})['Host'] = h
-                kwargs['ssl'] = False
-                kwargs['timeout'] = aiohttp.ClientTimeout(total=60) # High resilience
+            if h in req.url.host:
+                req.url = req.url.with_host(NET_MAP[h])
+                # FORCED SSL BYPASS FOR DIRECT IP
+                if self._ssl is not False:
+                    self._ssl = False 
                 break
-        return _orig_aio(self, method, u, **kwargs)
-    aiohttp.ClientSession._request = _patched_aio
+        return await _orig_create_conn(self, req, traces, timeout)
+    aiohttp.connector.TCPConnector._create_connection = _patched_create_conn
 
     # 2. HTTPX (Supabase/Groq)
-    _orig_httpx = httpx.AsyncClient.send
-    async def _patched_httpx(self, req, **kwargs):
-        u = str(req.url)
-        for h in hosts:
-            if h in u:
-                req.url = httpx.URL(u.replace(h, NET_MAP[h]))
-                req.headers['Host'] = h
-                # Force disable SSL for direct IP
-                if 'verify' in kwargs: kwargs['verify'] = False
-                break
-        return await _orig_httpx(self, req, **kwargs)
-    httpx.AsyncClient.send = _patched_httpx
+    _orig_async_req = httpx.AsyncClient.request
+    async def _patched_async_req(self, method, url, **kwargs):
+        str_url = str(url)
+        # DNS is already handled by socket.getaddrinfo patch.
+        # We only suppress verify if we are sure it won't crash the signature.
+        try:
+            return await _orig_async_req(self, method, url, **kwargs)
+        except Exception as e:
+            # If standard request fails, try without verification only if it's a known host
+            if any(h in str_url for h in hosts):
+                try: 
+                    # Use a fresh request if needed, but for now we just let it raise
+                    # to avoid infinite recursion or signature mismatch.
+                    raise e
+                except: raise e
+            raise e
+    httpx.AsyncClient.request = _patched_async_req
 
-    # 3. REQUESTS (SMM)
+    # 3. REQUESTS (Sync calls)
     _orig_req = requests.Session.request
-    def _patched_req(self, method, url, **kwargs):
-        u = str(url)
-        for h in hosts:
-            if h in u:
-                u = u.replace(h, NET_MAP[h])
-                kwargs.setdefault('headers', {})['Host'] = h
+    def _patched_req(self, method, u, **kwargs):
+        for h, ip in NET_MAP.items():
+            if h in str(u):
                 kwargs['verify'] = False
                 break
         return _orig_req(self, method, u, **kwargs)
     requests.Session.request = _patched_req
 
-    # 4. SOCKET (Low-level)
+    # 4. SOCKET (Low-level DNS Bypass)
     _orig_gai = socket.getaddrinfo
     def _safe_gai(h, p, f=0, t=0, pr=0, fl=0):
-        if h in NET_MAP:
-            return [(socket.AF_INET, socket.SOCK_STREAM, 6, '', (NET_MAP[h], p))]
+        try:
+            h_str = h.decode('utf-8') if isinstance(h, bytes) else str(h)
+            for k, ip in NET_MAP.items():
+                if k in h_str:
+                    return [(socket.AF_INET, socket.SOCK_STREAM, 6, '', (ip, p))]
+        except Exception: pass
         return _orig_gai(h, p, f, t, pr, fl)
     socket.getaddrinfo = _safe_gai
-    print("✅ [NETWORK] Global v98 Premium Active.", flush=True)
+    print("✅ [NETWORK] Global v110 Supreme Active.", flush=True)
 
 apply_global_patch()
 
@@ -82,7 +87,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from pydantic import BaseModel
-from passlib.context import CryptContext
 from jose import JWTError, jwt
 
 # Essential imports for Bot logic
@@ -91,11 +95,12 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.client.session.aiohttp import AiohttpSession
 import config
 
-print("--- BOOT START (v95-ULTRA) ---", flush=True)
+print("--- BOOT START (v105-HARDENED) ---", flush=True)
 
 # Global variables for instances (Lazy initialized)
 sdb = None
 groq_client = None
+gemini_model = None
 storage = None
 bot1: Optional[Bot] = None
 bot2: Optional[Bot] = None
@@ -103,19 +108,37 @@ dp1 = Dispatcher(storage=MemoryStorage())
 dp2 = Dispatcher(storage=MemoryStorage())
 
 async def lazy_init_modules():
-    global sdb, groq_client, storage
+    global sdb, groq_client, gemini_model, storage
     print("[LAZY] Initializing database and storage...", flush=True)
     try:
         from utils.hf_storage import storage as hf_store
         from database.supabase_db import db as supabase_instance
         from groq import Groq
+        import google.generativeai as genai
+        from config import GROQ_API_KEY, GEMINI_API_KEY
         
         storage = hf_store
         sdb = supabase_instance
         
-        GROQ_KEY = os.getenv("GROQ_API_KEY")
-        try: groq_client = Groq(api_key=GROQ_KEY) if GROQ_KEY else None
-        except: groq_client = None
+        if GROQ_API_KEY:
+            try: 
+                groq_client = Groq(api_key=GROQ_API_KEY)
+                print("[LAZY] Groq AI initialized ✅", flush=True)
+            except Exception as e: 
+                print(f"[LAZY] Groq init fail: {e}", flush=True)
+                groq_client = None
+        
+        if GEMINI_API_KEY:
+            try:
+                genai.configure(api_key=GEMINI_API_KEY)
+                gemini_model = genai.GenerativeModel("gemini-1.5-flash")
+                print("[LAZY] Gemini AI initialized ✅", flush=True)
+            except Exception as e:
+                print(f"[LAZY] Gemini init fail: {e}", flush=True)
+                gemini_model = None
+
+        if not groq_client and not gemini_model:
+            print("[LAZY] No primary AI keys found, will use community ZAI fallback", flush=True)
         
         print("[LAZY] Base services ready ✅", flush=True)
     except Exception as e:
@@ -129,8 +152,9 @@ async def heartbeat():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     platform = "Render" if os.getenv("RENDER") else "HF Space" if os.getenv("SPACE_ID") else "Native"
-    print(f"🚀 [LIFESPAN] APP STARTING (v100) - {platform} MODE ACTIVE", flush=True)
+    print(f"🚀 [LIFESPAN] APP STARTING (v115) - {platform} MODE ACTIVE", flush=True)
     asyncio.create_task(heartbeat())
+    # Crucial: Start initialization sequence inside the app event loop
     asyncio.create_task(run_full_initialization())
     yield
     print("🚀 [LIFESPAN] APP SHUTTING DOWN", flush=True)
@@ -159,46 +183,15 @@ print("[BOOT] Memory Logger Initialized", flush=True)
 SECRET_KEY   = os.getenv("JWT_SECRET", "precise-secret-2026-xXx")
 ALGORITHM    = "HS256"
 TOKEN_EXPIRE = 60 * 24 * 30
-DB_PATH      = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data/smm_bot.db")
-
-pwd_ctx      = CryptContext(schemes=["bcrypt"], deprecated="auto")
+from utils.crypto import hash_pw, check_pw
+from database.db_utils import q, execute, conn
 oauth2       = OAuth2PasswordBearer(tokenUrl="api/auth/login")
 
 # ─── APP ─────────────────────────────────────────────────────────────────────
 app = FastAPI(title="Precise Ed-Tech Unified", version="2.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"], allow_credentials=True)
 
-# ─── DB HELPERS ──────────────────────────────────────────────────────────────
-def conn():
-    c = sqlite3.connect(DB_PATH); c.row_factory = sqlite3.Row; return c
 
-def q(sql, params=(), fetch="all"):
-    c = conn()
-    cur = c.execute(sql, params)
-    if fetch == "all": result = [dict(r) for r in cur.fetchall()]
-    elif fetch == "one": r = cur.fetchone(); result = dict(r) if r else None
-    else: result = None
-    c.close(); return result
-
-def execute(sql, params=()):
-    c = conn(); c.execute(sql, params); c.commit(); c.close()
-
-# ─── AUTH ─────────────────────────────────────────────────────────────────────
-def _safe_pw(pw: str) -> str:
-    """Safely truncate password to fit bcrypt's 72-byte limit."""
-    if not pw: return ""
-    # Explicitly encode to utf-8 and slice to 72 bytes, then decode back ignoring errors
-    # This is the most reliable way to stay under the limit.
-    b = pw.encode("utf-8")
-    if len(b) <= 72: return pw
-    return b[:72].decode("utf-8", "ignore")
-
-def hash_pw(pw: str): return pwd_ctx.hash(_safe_pw(pw))
-def check_pw(pw, h):
-    try:
-        return pwd_ctx.verify(_safe_pw(pw), h)
-    except Exception:
-        return False
 
 def make_token(data: dict):
     d = data.copy()
@@ -211,9 +204,22 @@ async def get_user(token: str = Depends(oauth2)):
         username = payload.get("sub")
         if not username: raise HTTPException(401, "Invalid token")
     except JWTError: raise HTTPException(401, "Invalid token")
-    if not sdb: raise HTTPException(503, "Database initializing...")
-    user = await sdb.get_platform_user(username)
-    if not user: raise HTTPException(401, "User not found")
+    
+    user = None
+    if sdb:
+        try:
+            user = await sdb.get_platform_user(username)
+        except Exception as e:
+            logger.warning(f"Supabase get_user fail: {e}")
+            
+    if not user:
+        # SQLite Fallback
+        try:
+            user = q("SELECT * FROM platform_users WHERE username=?", (username,), fetch="one")
+        except Exception as e: 
+            logger.warning(f"SQLite fallback fail: {e}")
+        
+    if not user: raise HTTPException(401, "Foydalanuvchi topilmadi")
     return user
 
 # ─── SCHEMAS ─────────────────────────────────────────────────────────────────
@@ -281,66 +287,137 @@ async def _notify_admins_new_teacher(name: str, username: str):
 
 @app.post("/api/auth/telegram_login")
 async def telegram_login(req: dict):
-    if not sdb: raise HTTPException(503, "Xizmat ishga tushmoqda...")
-    tg_id = req.get("telegram_id")
-    if not tg_id: raise HTTPException(400, "Telegram ID missing")
-    
-    # Try to find user by telegram_id
-    client = await sdb.get_client()
-    res = await client.table("platform_users").select("*").eq("telegram_id", tg_id).execute()
-    user = res.data[0] if res.data else None
-    
-    if not user:
-        # Create new student user if not exists
-        full_name = req.get("first_name", f"User {tg_id}")
-        username = req.get("username") or f"tg_{tg_id}"
-        pwd_hash = hash_pw(str(uuid.uuid4())) # random password for TG users
-        
-        success = await sdb.add_platform_user(username, full_name, "student", pwd_hash, True, telegram_id=tg_id)
-        if not success: raise HTTPException(500, "Failed to create TG user")
-        user = await sdb.get_platform_user(username)
-        insert_data = {
-            "telegram_id": tg_id,
-            "username": username,
-            "full_name": full_name,
-            "role": "student",
-            "password_hash": pwd_hash,
-            "is_approved": True
-        }
-        
-        # Use upsert to handle potential race conditions or pre-existing entries
+    """
+    Bulletproof Telegram WebApp login.
+    Called when user opens site via Telegram bot's WebApp button.
+    Auto-creates or updates user — NO password needed.
+    """
+    tg_id     = req.get("telegram_id")
+    first_name = req.get("first_name", "")
+    last_name  = req.get("last_name", "")
+    tg_username = req.get("username") or f"tg_{tg_id}"
+    full_name  = f"{first_name} {last_name}".strip() or tg_username
+
+    if not tg_id:
+        raise HTTPException(400, "Telegram ID topilmadi")
+
+    user = None
+
+    # ── Try Supabase (primary) ────────────────────────────────────────────
+    if sdb:
         try:
-            upsert_res = await client.table("platform_users").upsert(insert_data, on_conflict="telegram_id").execute()
-            if not upsert_res.data:
-                raise HTTPException(500, "Failed to create or update TG user")
-            user = upsert_res.data[0]
+            client = await sdb.get_client()
+
+            # Always upsert — ensure user exists with latest data
+            upsert_data = {
+                "telegram_id": tg_id,
+                "username":    tg_username,
+                "full_name":   full_name,
+                "is_approved": True,
+            }
+
+            # Only set role if new row (don't overwrite teacher -> student)
+            existing = await client.table("platform_users").select("*").eq("telegram_id", tg_id).execute()
+            if existing.data:
+                user = existing.data[0]
+                # Update name if changed
+                if user.get("full_name") != full_name:
+                    await client.table("platform_users").update({"full_name": full_name}).eq("telegram_id", tg_id).execute()
+                    user["full_name"] = full_name
+            else:
+                # New user — create as student
+                upsert_data["role"] = "student"
+                upsert_data["password_hash"] = hash_pw(str(uuid.uuid4()))
+                res = await client.table("platform_users").upsert(upsert_data, on_conflict="telegram_id").execute()
+                user = res.data[0] if res.data else None
+                logger.info(f"[TG-LOGIN] New student created: {tg_username} (tg_id={tg_id})")
+
         except Exception as e:
-            logger.error(f"Telegram login upsert error: {e}")
-            raise HTTPException(500, "Failed to create or update TG user")
+            logger.error(f"[TG-LOGIN] Supabase error: {e}")
+
+    # ── SQLite fallback ───────────────────────────────────────────────────
+    if not user:
+        try:
+            user = q("SELECT * FROM platform_users WHERE telegram_id=?", (tg_id,), fetch="one")
+            if not user:
+                execute(
+                    "INSERT OR IGNORE INTO platform_users (telegram_id,username,full_name,role,is_approved,password_hash) VALUES (?,?,?,?,?,?)",
+                    (tg_id, tg_username, full_name, "student", 1, hash_pw(str(uuid.uuid4())))
+                )
+                user = q("SELECT * FROM platform_users WHERE telegram_id=?", (tg_id,), fetch="one")
+            logger.info(f"[TG-LOGIN] SQLite fallback used for tg_id={tg_id}")
+        except Exception as e:
+            logger.error(f"[TG-LOGIN] SQLite fallback error: {e}")
+
+    if not user:
+        raise HTTPException(500, "Foydalanuvchi yaratib bo'lmadi. Iltimos qayta urinib ko'ring.")
+
+    # Teacher must be approved
+    if user.get("role") == "teacher" and not user.get("is_approved"):
+        raise HTTPException(403, "O'qituvchi hisobingiz hali tasdiqlanmagan. Admin tasdiqlashini kuting.")
 
     token = make_token({"sub": user["username"], "role": user["role"]})
-    return {"status": "success", "token": token, "role": user["role"]}
+    return {
+        "access_token": token,
+        "token_type":   "bearer",
+        "role":         user["role"],
+        "full_name":    user["full_name"],
+        "username":     user["username"],
+    }
+
 
 @app.post("/api/auth/login")
 async def login(form: OAuth2PasswordRequestForm = Depends()):
     if not sdb: raise HTTPException(503, "Xizmat ishga tushmoqda, bir oz kuting...")
     try:
-        user = await sdb.get_platform_user(form.username)
+        # Try Supabase first — search by username OR email
+        user = None
+        try:
+            client = await sdb.get_client()
+            # Try username
+            res = await client.table("platform_users").select("*").eq("username", form.username).execute()
+            if res.data:
+                user = res.data[0]
+            else:
+                # Try by email field (if stored)
+                res2 = await client.table("platform_users").select("*").ilike("username", form.username).execute()
+                if res2.data:
+                    user = res2.data[0]
+                else:
+                    # Try by full_name as last resort or partial match
+                    res3 = await client.table("platform_users").select("*").ilike("full_name", f"%{form.username}%").execute()
+                    # Don't match on name — instead fall through to SQLite
+        except Exception as sdb_err:
+            logger.warning(f"Supabase login lookup failed: {sdb_err}, trying SQLite...")
+
+        # SQLite fallback
         if not user:
-            raise HTTPException(401, "Foydalanuvchi topilmadi")
+            try:
+                local = q(
+                    "SELECT * FROM platform_users WHERE username=? OR username LIKE ? OR CAST(telegram_id AS TEXT)=?",
+                    (form.username, form.username, form.username), fetch="one"
+                )
+                if local:
+                    user = local
+                    logger.info(f"Login: found user in SQLite: {local.get('username')}")
+            except Exception as sqlite_err:
+                logger.warning(f"SQLite login fallback error: {sqlite_err}")
+
+        if not user:
+            raise HTTPException(401, "Foydalanuvchi topilmadi. Bot orqali ro'yxatdan o'ting: @FlowSafeGarant_bot")
             
-        if not check_pw(form.password, user["password_hash"]):
+        if not check_pw(form.password, user.get("password_hash", "")):
             raise HTTPException(401, "Parol noto'g'ri")
         
-        if user["role"] == "teacher" and not user["is_approved"]:
-            raise HTTPException(403, "Hisobingiz admin tomonidan hali tasdiqlanmagan")
+        if user.get("role") == "teacher" and not user.get("is_approved"):
+            raise HTTPException(403, "Hisobingiz admin tomonidan hali tasdiqlanmagan. Tasdiqlash xabarini kuting.")
         
         token = make_token({"sub": user["username"], "role": user["role"]})
         return {
             "access_token": token, 
             "token_type": "bearer",
             "role": user["role"], 
-            "is_approved": bool(user["is_approved"]),
+            "is_approved": bool(user.get("is_approved")),
             "full_name": user["full_name"]
         }
     except HTTPException: raise
@@ -350,23 +427,26 @@ async def login(form: OAuth2PasswordRequestForm = Depends()):
 
 @app.get("/api/users/me")
 async def get_me(u=Depends(get_user)):
-    stats = {}
-    client = await sdb.get_client()
-    if u["role"] == "student":
-        classes = await client.table("platform_members").select("id", count="exact").eq("student_id", u["id"]).execute()
-        score = await client.table("platform_members").select("score").eq("student_id", u["id"]).execute()
-        total_score = sum(r['score'] for r in score.data) if score.data else 0
-        stats = {"classes": classes.count if classes.count is not None else 0, "total_score": total_score}
-    elif u["role"] == "teacher":
-        classes = await client.table("platform_classrooms").select("id", count="exact").eq("teacher_id", u["id"]).execute()
-        # count students in all classes
-        c_ids_res = await client.table("platform_classrooms").select("id").eq("teacher_id", u["id"]).execute()
-        c_ids = [c['id'] for c in c_ids_res.data]
-        if c_ids:
-            students = await client.table("platform_members").select("student_id", count="exact").in_("classroom_id", c_ids).execute()
-            stats = {"classes": classes.count if classes.count is not None else 0, "students": students.count if students.count is not None else 0}
-        else:
-            stats = {"classes": 0, "students": 0}
+    stats = {"classes": 0, "total_score": 0, "students": 0}
+    try:
+        if sdb:
+            client = await sdb.get_client()
+            if u["role"] == "student":
+                classes = await client.table("platform_members").select("id", count="exact").eq("student_id", u["id"]).execute()
+                score = await client.table("platform_members").select("score").eq("student_id", u["id"]).execute()
+                total_score = sum(r['score'] for r in score.data) if score.data else 0
+                stats = {"classes": classes.count if classes.count is not None else 0, "total_score": total_score}
+            elif u["role"] == "teacher":
+                classes = await client.table("platform_classrooms").select("id", count="exact").eq("teacher_id", u["id"]).execute()
+                # count students in all classes
+                c_ids_res = await client.table("platform_classrooms").select("id").eq("teacher_id", u["id"]).execute()
+                c_ids = [c['id'] for c in c_ids_res.data]
+                if c_ids:
+                    students = await client.table("platform_members").select("student_id", count="exact").in_("classroom_id", c_ids).execute()
+                    stats = {"classes": classes.count if classes.count is not None else 0, "students": students.count if students.count is not None else 0}
+    except Exception as e:
+        logger.warning(f"Could not load stats for user {u.get('username')}: {e}")
+        
     return {"status": "success", "data": {**dict(u), **stats}}
 
 @app.put("/api/users/me")
@@ -415,6 +495,43 @@ def get_avatar(filename: str):
     raise HTTPException(404, "Rasm topilmadi")
 
 # ─── CLASSROOM ENDPOINTS ──────────────────────────────────────────────────────
+    # Redundant get_me removed, logic unified above or below
+
+# ─── ADMIN ENDPOINTS ────────────────────────────────────────────────────────
+@app.get("/api/admin/users")
+async def admin_get_users(user = Depends(get_user)):
+    if user.get('role') not in ['admin', 'teacher']:
+        raise HTTPException(403, "Ruxsat etilmagan")
+    
+    # Return all users for management
+    users = None
+    if sdb:
+        try:
+            client = await sdb.get_client()
+            res = await client.table("platform_users").select("*").order("created_at", desc=True).limit(100).execute()
+            users = res.data
+        except: pass
+    
+    if not users:
+        users = q("SELECT * FROM platform_users ORDER BY id DESC LIMIT 100", fetch="all")
+        
+    return {"status": "success", "data": users}
+
+@app.post("/api/admin/approve/{user_id}")
+async def admin_approve_user(user_id: int, user = Depends(get_user)):
+    if user.get('role') not in ['admin', 'teacher']:
+        raise HTTPException(403, "Ruxsat etilmagan")
+    
+    try:
+        if sdb:
+            client = await sdb.get_client()
+            await client.table("platform_users").update({"is_approved": True}).eq("id", user_id).execute()
+        
+        execute("UPDATE platform_users SET is_approved=1 WHERE id=?", (user_id,))
+        return {"status": "success", "message": "Foydalanuvchi tasdiqlandi"}
+    except Exception as e:
+        raise HTTPException(500, str(e))
+
 @app.get("/api/classrooms")
 async def get_classrooms(u=Depends(get_user)):
     data = await sdb.get_classrooms(u["id"], u["role"])
@@ -425,7 +542,7 @@ async def create_classroom(req: ClassroomReq, u=Depends(get_user)):
     if u["role"] != "teacher": raise HTTPException(403, "Faqat o'qituvchilar guruh ochishi mumkin")
     import secrets
     code = f"{req.subject[:3].upper()}-{secrets.token_hex(3).upper()}"
-    success = await sdb.create_classroom(u["id"], req.name, req.subject, code)
+    success = await sdb.create_classroom(u["id"], req.name, req.subject, code, teacher_username=u["username"])
     if not success: raise HTTPException(500, "Supabase Creation Error")
     
     # Fetch back to return data
@@ -539,18 +656,63 @@ def approve_teacher(tid: int, u=Depends(get_user)):
 
 # ─── AI HELPER ───────────────────────────────────────────────────────────────
 async def _groq_call(messages: list, max_tokens: int = 2000, temperature: float = 0.7) -> str:
-    """Run Groq (sync SDK) in thread pool to avoid blocking event loop."""
-    if not groq_client:
-        raise HTTPException(503, "AI xizmati hozircha mavjud emas. Bir oz kuting.")
-    def _call():
-        return groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
-            messages=messages,
-            max_tokens=max_tokens,
-            temperature=temperature
-        )
-    resp = await asyncio.to_thread(_call)
-    return resp.choices[0].message.content
+    """Run AI call with Groq -> Gemini -> ZAI."""
+    # 1. Try Groq (Primary)
+    if groq_client:
+        try:
+            def _groq():
+                return groq_client.chat.completions.create(
+                    model="llama-3.3-70b-versatile",
+                    messages=messages,
+                    max_tokens=max_tokens,
+                    temperature=temperature
+                )
+            resp = await asyncio.to_thread(_groq)
+            return resp.choices[0].message.content
+        except Exception as e:
+            logger.warning(f"Groq fail: {e}")
+
+    # 2. Try Gemini (Secondary)
+    if gemini_model:
+        try:
+            # Convert messages to Gemini format (role: user/model)
+            gemini_messages = []
+            for m in messages:
+                role = "user" if m["role"] in ["user", "system"] else "model"
+                gemini_messages.append({"role": role, "parts": [m["content"]]})
+            
+            def _gemini():
+                # Simplified call
+                response = gemini_model.generate_content(
+                    gemini_messages,
+                    generation_config={"max_output_tokens": max_tokens, "temperature": temperature}
+                )
+                return response.text
+            
+            return await asyncio.to_thread(_gemini)
+        except Exception as e:
+            logger.warning(f"Gemini fail: {e}")
+    
+    # 3. Fallback to ZAI (Pollinations)
+    try:
+        from config import ZAI_API_KEY, ZAI_BASE_URL, AI_MODEL
+        import httpx
+        async with httpx.AsyncClient(timeout=30) as client:
+            payload = {
+                "model": AI_MODEL,
+                "messages": messages,
+                "max_tokens": max_tokens,
+                "temperature": temperature
+            }
+            headers = {"Authorization": f"Bearer {ZAI_API_KEY}"} if ZAI_API_KEY else {}
+            res = await client.post(f"{ZAI_BASE_URL}/chat/completions", json=payload, headers=headers)
+            if res.status_code == 200:
+                data = res.json()
+                return data['choices'][0]['message']['content']
+    except Exception as e:
+        logger.error(f"Ultimate AI failure: {e}")
+        
+    raise HTTPException(503, "AI xizmati hozircha mavjud emas. Groq va Gemini bir vaqtda band bo'lib qoldi.")
 
 # ─── AI ENDPOINTS ─────────────────────────────────────────────────────────────
 @app.post("/api/ai/generate-lesson")
@@ -736,7 +898,6 @@ async def catch_all(path: str):
 async def init_db_full():
     """Full database initialization - runs synchronously before server accepts requests"""
     os.makedirs("data", exist_ok=True)
-    c = conn()
     tables = [
         """CREATE TABLE IF NOT EXISTS platform_users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -808,36 +969,40 @@ async def init_db_full():
         )""",
     ]
     for sql in tables:
-        try: c.execute(sql)
+        try: execute(sql)
         except Exception as e: logger.warning(f"Table create warning: {e}")
-    c.commit(); c.close()
     logger.info("[DB] All tables initialized ✅")
 
 async def run_full_initialization():
-    """Consolidated background boot (v100-CLOUD-READY)"""
+    """Consolidated background boot (v115-IMMORTAL)"""
     try:
         logger.info("🚀 [INIT] BACKGROUND SEQUENCE STARTING...")
         
-        # 1. Critical Modules
+        # 1. Initialize Bots FIRST in this loop
+        await setup_bots()
+        
+        # 2. Critical Modules
         await lazy_init_modules()
         
-        # 2. Database
+        # 3. Database
         await init_db_full()
         if storage:
             try: await storage.download_latest()
             except: pass
             asyncio.create_task(storage.run_scheduler())
 
-        # 3. Bot Handlers
+        # 4. Bot Handlers
         try:
             from handlers import start, admin, movies, film_start
             dp1.include_routers(start.router, admin.router)
             dp2.include_routers(movies.router, film_start.router)
-            logger.info("[INIT] Handlers loaded ✅")
+            logger.info("[INIT] Handlers loaded and attached ✅")
         except Exception as e:
             logger.error(f"[INIT] Handler load fail: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
 
-        # 4. Webhooks (Universal)
+        # 5. Webhooks (Universal)
         render_url = os.getenv("RENDER_EXTERNAL_URL")
         space_id = os.getenv("SPACE_ID")
         
@@ -864,9 +1029,7 @@ async def run_full_initialization():
 
 if __name__ == "__main__":
     import uvicorn
-    # Start bot setup BEFORE server to ensure they are ready for first requests
-    asyncio.run(setup_bots())
-    
+    # DO NOT call setup_bots() here, it's called in run_full_initialization within lifespan
     port = int(os.getenv("PORT", 7860))
     uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")
 

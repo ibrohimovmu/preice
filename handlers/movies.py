@@ -6,6 +6,8 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from services.movie_service import search_movies, get_random_movie, get_movie
 from services.ai_service import ai_assistant
 import config
+import asyncio
+import re
 
 router = Router()
 

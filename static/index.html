@@ -3,175 +3,780 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Precise - International Education Platform</title>
-    <link rel="stylesheet" href="/static/style.css?v=35">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Precise — O'zbekiston Milliy Ta'lim Platformasi</title>
+    <meta name="description"
+        content="Precise — O'zbekistonning barcha viloyat va tumanlaridagi o'qituvchi va o'quvchilar uchun zamonaviy AI ta'lim platformasi.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-    <link rel="manifest" href="manifest.json">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#7C3AED",
+                        secondary: "#06B6D4",
+                        accent: "#F59E0B",
+                        dark: "#080818",
+                        surface: "#0D0D25"
+                    },
+                    fontFamily: { 'outfit': ['Outfit', 'sans-serif'] },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.8s ease-out',
+                        'slide-up': 'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'float': 'floatAnim 6s ease-in-out infinite',
+                        'count': 'countUp 2s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(30px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+                        floatAnim: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-12px)' } },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #080818;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Glass */
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(124, 58, 237, 0.18);
+        }
+
+        .glass-light {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #7C3AED50;
+            border-radius: 10px;
+        }
+
+        /* --- UIVERSE Forward Button (purple, for CTAs) --- */
+        .btn-forward {
+            background: #a370f0;
+            color: white;
+            font-family: inherit;
+            padding: 0.35em;
+            padding-left: 1.2em;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 0.9em;
+            border: none;
+            letter-spacing: 0.04em;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: inset 0 0 1.6em -0.6em #714da6;
+            overflow: hidden;
+            position: relative;
+            height: 2.8em;
+            padding-right: 3.3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-forward .icon {
+            background: white;
+            margin-left: 1em;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 2.2em;
+            width: 2.2em;
+            border-radius: 0.7em;
+            box-shadow: 0.1em 0.1em 0.6em 0.2em #7b52b9;
+            right: 0.3em;
+            transition: all 0.3s;
+        }
+
+        .btn-forward:hover .icon {
+            width: calc(100% - 0.6em);
+        }
+
+        .btn-forward .icon svg {
+            width: 1.1em;
+            transition: transform 0.3s;
+            color: #7b52b9;
+        }
+
+        .btn-forward:hover .icon svg {
+            transform: translateX(0.1em);
+        }
+
+        .btn-forward:active .icon {
+            transform: scale(0.95);
+        }
+
+        .btn-forward:active {
+            transform: scale(0.98);
+        }
+
+        /* --- UIVERSE Back Button (white/green slider) --- */
+        .btn-back {
+            background: white;
+            text-align: center;
+            width: auto;
+            min-width: 130px;
+            border-radius: 1rem;
+            height: 3rem;
+            position: relative;
+            color: #111;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            overflow: hidden;
+            padding-left: 3.5rem;
+            padding-right: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-back .slider {
+            background: #7C3AED;
+            border-radius: 0.75rem;
+            height: 2.5rem;
+            width: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            z-index: 10;
+            transition: width 0.5s;
+        }
+
+        .btn-back:hover .slider {
+            width: calc(100% - 8px);
+        }
+
+        .btn-back:active {
+            transform: scale(0.97);
+        }
+
+        /* Gradient text */
+        .grad-text {
+            background: linear-gradient(135deg, #a78bfa, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Card hover */
+        .card-lift {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card-lift:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 50px rgba(124, 58, 237, 0.18);
+        }
+
+        /* Role btn active */
+        .role-btn {
+            transition: all 0.25s;
+        }
+
+        .role-btn.active {
+            border-color: #7C3AED !important;
+            background: rgba(124, 58, 237, 0.12);
+            transform: scale(1.03);
+        }
+
+        /* Ripple animation on click */
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .ripple-effect {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple-effect::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            width: 20px;
+            height: 20px;
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+        }
+
+        /* Stats counter */
+        .stat-num {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        /* Regions grid */
+        .region-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(124, 58, 237, 0.15);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .region-card:hover {
+            background: rgba(124, 58, 237, 0.1);
+            border-color: rgba(124, 58, 237, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .region-card.active {
+            background: rgba(124, 58, 237, 0.15);
+            border-color: #7C3AED;
+        }
+
+        /* Tag pill */
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(124, 58, 237, 0.15);
+            color: #a78bfa;
+            border: 1px solid rgba(124, 58, 237, 0.25);
+        }
+
+        /* Footer gradient line */
+        .footer-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #7C3AED50, transparent);
+        }
+
+        @media (max-width:640px) {
+            .hero-title {
+                font-size: 2.1rem !important;
+            }
+
+            .stat-num {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
 </head>
 
-<body style="font-family: 'Outfit', sans-serif;">
-    <div class="bg-mesh"></div>
+<body>
+    <!-- ══ NAVBAR ══ -->
+    <header class="sticky top-0 z-50 glass border-b border-white/5">
+        <nav class="container mx-auto px-4 sm:px-5 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+                <div
+                    class="w-9 h-9 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center shadow-lg">
+                    <span class="text-white font-black text-lg">P</span>
+                </div>
+                <span class="text-lg sm:text-xl font-black tracking-tight">Precise<span
+                        class="text-primary">.</span></span>
+            </div>
 
-    <nav
-        style="display: flex; justify-content: space-between; padding: 20px 48px; border-bottom: 1px solid var(--border); background: rgba(10,10,25,0.7); backdrop-filter: blur(25px); position: sticky; top: 0; z-index: 1000;">
-        <div
-            style="font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 12px; letter-spacing: -0.5px;">
-            <div class="sidebar-logo-icon"
-                style="background: linear-gradient(135deg, var(--primary), var(--primary-light));">P</div>
-            Precise<span style="color: var(--primary);">.</span>
-        </div>
-        <div style="display:flex;gap:10px;align-items:center;">
-            <a href="#" onclick="showInfo('privacy')" class="nav-link"
-                style="color:var(--text-secondary);text-decoration:none;font-size:14px;font-weight:500;">Xavfsizlik</a>
-            <a href="auth.html" class="btn btn-ghost"
-                style="padding:9px 18px;font-size:13px;-webkit-tap-highlight-color:transparent;outline:none;">Kirish</a>
-            <a href="auth.html" class="btn btn-primary"
-                style="padding:9px 18px;font-size:13px;box-shadow:0 6px 14px rgba(124,58,237,0.3);-webkit-tap-highlight-color:transparent;outline:none;">Boshlash</a>
-        </div>
-    </nav>
+            <div class="hidden lg:flex items-center gap-7 text-sm font-semibold text-white/70">
+                <a href="#features" class="hover:text-primary transition-colors">Imkoniyatlar</a>
+                <a href="#regions" class="hover:text-primary transition-colors">Hududlar</a>
+                <a href="#stats" class="hover:text-primary transition-colors">Statistika</a>
+            </div>
 
-    <header
-        style="padding: 140px 48px 100px; text-align: center; max-width: 1200px; margin: 0 auto; position: relative;">
-        <div class="badge badge-primary animate-fadeIn"
-            style="margin-bottom: 32px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;">
-            Global Ed-Tech Standard 🌍
-        </div>
-        <h1 class="animate-fadeIn"
-            style="font-size: 80px; font-weight: 800; line-height: 1; margin-bottom: 24px; letter-spacing: -3px; background: linear-gradient(to bottom, #fff, #999); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
-            Kelajak Ta'limi <br>
-            <span
-                style="background: linear-gradient(135deg, #A855F7, #6366F1); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Precise</span>
-            Bilan.
-        </h1>
-        <p class="animate-fadeIn"
-            style="font-size: 22px; color: var(--text-secondary); margin-bottom: 48px; max-width: 700px; margin-inline: auto; line-height: 1.6; font-weight: 300;">
-            Professional ta'lim ekotizimi: Sun'iy intellekt, xavfsiz WebRTC video darslar va xalqaro standartdagi
-            interaktiv vositalar.
-        </p>
-        <div class="animate-fadeIn mobile-btns" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-            <a href="https://t.me/FlowSafeGarant_bot" target="_blank" class="btn btn-primary"
-                style="padding:11px 22px;font-size:14px;font-weight:600;border-radius:10px;text-decoration:none;-webkit-tap-highlight-color:transparent;outline:none;">
-                👨‍🏫 O'qituvchilar uchun
-            </a>
-            <a href="auth.html" class="btn btn-ghost"
-                style="padding:11px 22px;font-size:14px;font-weight:600;border-radius:10px;text-decoration:none;-webkit-tap-highlight-color:transparent;outline:none;">
-                🎓 O'quvchilar uchun
-            </a>
-        </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <select id="langSwitch"
+                    class="bg-transparent border-none text-xs font-bold cursor-pointer outline-none hover:text-primary transition-colors text-white/70">
+                    <option value="uz" class="bg-dark">UZ</option>
+                    <option value="en" class="bg-dark">EN</option>
+                </select>
+                <!-- Documentation/Guide -->
+                <button onclick="window.location.href='/static/guide.html'" class="hidden sm:flex text-white/50 hover:text-white items-center gap-1 text-xs font-bold">
+                    <i class="fas fa-book"></i> Qo'llanma
+                </button>
+                <button id="installAppBtn" onclick="installApp()" class="hidden text-green-400 hover:text-green-300 items-center gap-1 text-xs font-bold" style="display:none;">
+                    <i class="fas fa-download"></i> O'rnatish
+                </button>
+                <a href="/static/dashboard.html" id="dashboardBtn" class="btn-back ripple-effect hidden"
+                    style="min-width:110px;height:2.6rem;font-size:13px;padding-left:3rem;">
+                    <span class="slider"><i class="fas fa-desktop text-white text-xs"></i></span>
+                    <span>Dashboard</span>
+                </a>
+                <button onclick="openLoginModal()" id="navLoginBtn" class="btn-back ripple-effect"
+                    style="min-width:90px;height:2.6rem;font-size:13px;padding-left:3rem;">
+                    <span class="slider"><i class="fas fa-sign-in-alt text-white text-xs"></i></span>
+                    <span data-t="sign_in">Kirish</span>
+                </button>
+            </div>
+        </nav>
     </header>
 
-    <section style="padding: 100px 48px; max-width: 1300px; margin: 0 auto;">
-        <div style="text-align: center; margin-bottom: 80px;">
-            <h2 style="font-size: 42px; font-weight: 800; margin-bottom: 20px;">Platforma Imkoniyatlari</h2>
-            <div style="width: 60px; height: 4px; background: var(--primary); margin: 0 auto; border-radius: 2px;">
+    <!-- ══ HERO ══ -->
+    <section class="relative pt-16 sm:pt-24 pb-20 sm:pb-28 overflow-hidden">
+        <!-- Glow blobs -->
+        <div class="absolute inset-0 pointer-events-none">
+            <div
+                class="absolute top-1/4 left-[15%] w-72 sm:w-96 h-72 sm:h-96 bg-primary/25 rounded-full blur-[100px] animate-pulse-slow">
+            </div>
+            <div
+                class="absolute bottom-1/4 right-[10%] w-64 sm:w-80 h-64 sm:h-80 bg-secondary/20 rounded-full blur-[100px] animate-pulse-slow">
             </div>
         </div>
 
-        <div class="grid-3">
-            <div class="glass-card feature-card" onclick="showFeature('baraban')"
-                style="padding: 40px; cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-                <div class="feature-icon" style="font-size: 48px; margin-bottom: 24px;">🎡</div>
-                <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 16px;">Interaktiv Baraban</h3>
-                <p style="color: var(--text-secondary); line-height: 1.6; font-size: 15px;">Xalqaro o'yin metodikasi
-                    asosida o'quvchilarni jalb qilish va AI yordamida dinamik savollar yaratish.</p>
-                <div style="margin-top: 24px; font-size: 13px; color: var(--primary); font-weight: 600;">Batafsil
-                    ma'lumot &rarr;</div>
+        <div class="container mx-auto px-4 sm:px-6 text-center relative z-10">
+            <div
+                class="inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full glass-light text-xs font-bold tracking-widest uppercase text-primary animate-fade-in">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                O'zbekiston Milliy Ta'lim Platformasi 🇺🇿
             </div>
 
-            <div class="glass-card feature-card" onclick="showFeature('webrtc')"
-                style="padding: 40px; cursor: pointer;">
-                <div class="feature-icon" style="font-size: 48px; margin-bottom: 24px;">📹</div>
-                <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 16px;">WebRTC Video Connect</h3>
-                <p style="color: var(--text-secondary); line-height: 1.6; font-size: 15px;">End-to-end shifrlangan
-                    yuqori sifatli video muloqot, ekran ulashish va masofaviy boshqaruv tizimi.</p>
-                <div style="margin-top: 24px; font-size: 13px; color: var(--primary); font-weight: 600;">Batafsil
-                    ma'lumot &rarr;</div>
+            <h1 class="hero-title text-4xl sm:text-5xl md:text-6xl font-black mb-5 leading-tight animate-fade-in"
+                style="animation-delay:0.1s">
+                <span class="grad-text">Precise</span> bilan<br>
+                <span class="text-white/90">Kelajak Ta'limi</span>
+            </h1>
+
+            <p class="text-sm sm:text-lg text-white/55 mb-8 max-w-xs sm:max-w-xl mx-auto leading-relaxed animate-fade-in"
+                style="animation-delay:0.2s">
+                O'zbekistonning <strong class="text-white/80">14 viloyati</strong> va barcha tumanlaridagi maktab
+                o'qituvchi va o'quvchilari uchun — AI, jonli darslar va interaktiv ta'lim tizimi.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center animate-fade-in"
+                style="animation-delay:0.3s">
+                <a href="https://t.me/FlowSafeGarant_bot" target="_blank"
+                    class="btn-forward w-full sm:w-auto justify-center">
+                    <i class="fab fa-telegram-plane mr-1"></i>
+                    <span data-t="start_teaching">Botdan ro'yxatdan o't</span>
+                    <span class="icon">
+                        <svg viewBox="0 0 1024 1024" fill="currentColor">
+                            <path d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z" />
+                            <path
+                                d="m786.752 512-265.408 265.344a32 32 0 0 0 45.312 45.312l288-288a32 32 0 0 0 0-45.312l-288-288a32 32 0 1 0-45.312 45.312L786.752 512z" />
+                        </svg>
+                    </span>
+                </a>
+                <button onclick="openLoginModal()" class="btn-forward w-full sm:w-auto justify-center"
+                    style="background:#1e1e4a;box-shadow:inset 0 0 1.6em -0.6em #3a3a80;">
+                    <i class="fas fa-graduation-cap mr-1"></i>
+                    <span data-t="join_student">Kirish</span>
+                    <span class="icon" style="box-shadow:0.1em 0.1em 0.6em 0.2em #3a3a80;">
+                        <svg viewBox="0 0 1024 1024" fill="currentColor" style="color:#7C3AED">
+                            <path d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z" />
+                            <path
+                                d="m786.752 512-265.408 265.344a32 32 0 0 0 45.312 45.312l288-288a32 32 0 0 0 0-45.312l-288-288a32 32 0 1 0-45.312 45.312L786.752 512z" />
+                        </svg>
+                    </span>
+                </button>
             </div>
 
-            <div class="glass-card feature-card" onclick="showFeature('ai')" style="padding: 40px; cursor: pointer;">
-                <div class="feature-icon" style="font-size: 48px; margin-bottom: 24px;">🤖</div>
-                <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 16px;">Enterprise AI Agent</h3>
-                <p style="color: var(--text-secondary); line-height: 1.6; font-size: 15px;">Darslarni
-                    avtomatlashtirilgan tahlil qilish, GPT-4o yordamida individual o'quv rejalarini shakllantirish.</p>
-                <div style="margin-top: 24px; font-size: 13px; color: var(--primary); font-weight: 600;">Batafsil
-                    ma'lumot &rarr;</div>
+            <!-- Floating badges -->
+            <div class="flex flex-wrap justify-center gap-2 mt-8 animate-fade-in" style="animation-delay:0.4s">
+                <span class="tag"><i class="fas fa-robot mr-1"></i>AI Groq</span>
+                <span class="tag"><i class="fas fa-video mr-1"></i>WebRTC</span>
+                <span class="tag"><i class="fas fa-shield-alt mr-1"></i>Xavfsiz</span>
+                <span class="tag"><i class="fas fa-map-marker-alt mr-1"></i>14 Viloyat</span>
+                <span class="tag"><i class="fab fa-telegram-plane mr-1"></i>Telegram Bot</span>
             </div>
         </div>
     </section>
 
-    <!-- Modal for Info/Support -->
-    <div id="infoModal"
-        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); backdrop-filter:blur(10px); z-index:2000; align-items:center; justify-content:center; padding: 20px;">
-        <div class="glass-card"
-            style="max-width: 600px; width:100%; padding: 48px; position:relative; animation: slideUp 0.4s ease-out;">
-            <button onclick="closeModal()"
-                style="position:absolute; top:24px; right:24px; background:none; border:none; color:#fff; font-size:32px; cursor:pointer;">&times;</button>
-            <div id="modalContent"></div>
-            <div style="margin-top: 40px;">
-                <a href="#" onclick="checkAuth(event)" class="btn btn-primary"
-                    style="width:100%; justify-content:center;">To'liq imkoniyatlardan foydalanish</a>
+    <!-- ══ STATS ══ -->
+    <section id="stats" class="py-12 sm:py-16 border-y border-white/5">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
+                <div class="glass-light rounded-2xl py-5 px-4 card-lift">
+                    <div class="stat-num grad-text" id="cnt1">14</div>
+                    <div class="text-white/50 text-xs sm:text-sm mt-1 font-semibold">Viloyat</div>
+                </div>
+                <div class="glass-light rounded-2xl py-5 px-4 card-lift">
+                    <div class="stat-num grad-text" id="cnt2">210+</div>
+                    <div class="text-white/50 text-xs sm:text-sm mt-1 font-semibold">Tuman</div>
+                </div>
+                <div class="glass-light rounded-2xl py-5 px-4 card-lift">
+                    <div class="stat-num grad-text">AI</div>
+                    <div class="text-white/50 text-xs sm:text-sm mt-1 font-semibold">Groq Llama 3.3</div>
+                </div>
+                <div class="glass-light rounded-2xl py-5 px-4 card-lift">
+                    <div class="stat-num grad-text">∞</div>
+                    <div class="text-white/50 text-xs sm:text-sm mt-1 font-semibold">O'quvchilar</div>
+                </div>
             </div>
+        </div>
+    </section>
+
+    <!-- ══ FEATURES ══ -->
+    <section id="features" class="py-16 sm:py-24">
+        <div class="container mx-auto px-4 sm:px-6">
+            <div class="text-center mb-10 sm:mb-14">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-black mb-3" data-t="features_title">Platforma <span
+                        class="grad-text">Imkoniyatlari</span></h2>
+                <div class="w-14 h-1 bg-primary rounded-full mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6">
+                <!-- Card 1 -->
+                <div class="glass card-lift p-6 sm:p-7 rounded-2xl group cursor-pointer ripple-effect">
+                    <div
+                        class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary text-2xl mb-5 group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                        <i class="fas fa-circle-notch"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold mb-2">Interaktiv Baraban</h3>
+                    <p class="text-white/45 text-sm leading-relaxed">Xalqaro o'yin metodikasi asosida o'quvchilarni jalb
+                        qilish va AI yordamida dinamik savollar yaratish.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="glass card-lift p-6 sm:p-7 rounded-2xl group cursor-pointer ripple-effect">
+                    <div
+                        class="w-12 h-12 bg-secondary/10 rounded-xl flex items-center justify-center text-secondary text-2xl mb-5 group-hover:bg-secondary group-hover:text-white transition-all duration-300">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold mb-2">WebRTC Video Darslar</h3>
+                    <p class="text-white/45 text-sm leading-relaxed">End-to-end shifrlangan yuqori sifatli video
+                        muloqot, ekran ulashish va masofaviy boshqaruv.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="glass card-lift p-6 sm:p-7 rounded-2xl group cursor-pointer ripple-effect">
+                    <div
+                        class="w-12 h-12 bg-accent/10 rounded-xl flex items-center justify-center text-accent text-2xl mb-5 group-hover:bg-accent group-hover:text-white transition-all duration-300">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold mb-2">Enterprise AI Agent</h3>
+                    <p class="text-white/45 text-sm leading-relaxed">Groq Llama 3.3 yordamida har bir o'quvchining bilim
+                        darajasini tahlil qilish va individual reja.</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="glass card-lift p-6 sm:p-7 rounded-2xl group cursor-pointer ripple-effect">
+                    <div
+                        class="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center text-green-400 text-2xl mb-5 group-hover:bg-green-500 group-hover:text-white transition-all duration-300">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold mb-2">O'qituvchi Paneli</h3>
+                    <p class="text-white/45 text-sm leading-relaxed">Sinflarni boshqarish, uy ishlarini tekshirish,
+                        o'quvchilar reytingini kuzatish — hammasini bir joyda.</p>
+                </div>
+                <!-- Card 5 -->
+                <div class="glass card-lift p-6 sm:p-7 rounded-2xl group cursor-pointer ripple-effect">
+                    <div
+                        class="w-12 h-12 bg-pink-500/10 rounded-xl flex items-center justify-center text-pink-400 text-2xl mb-5 group-hover:bg-pink-500 group-hover:text-white transition-all duration-300">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold mb-2">Ball Tizimi</h3>
+                    <p class="text-white/45 text-sm leading-relaxed">O'quvchilar reyting tizimiga asosan ball
+                        to'plashadi — sinf ichida va butun platforma bo'yicha.</p>
+                </div>
+                <!-- Card 6 -->
+                <div class="glass card-lift p-6 sm:p-7 rounded-2xl group cursor-pointer ripple-effect">
+                    <div
+                        class="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-300 text-2xl mb-5 group-hover:bg-indigo-500 group-hover:text-white transition-all duration-300">
+                        <i class="fab fa-telegram-plane"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold mb-2">Telegram Integratsiya</h3>
+                    <p class="text-white/45 text-sm leading-relaxed">Botdan to'g'ridan-to'g'ri platformaga kirish — hech
+                        qanday parol yodlash shart emas.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ UZBEKISTAN REGIONS ══ -->
+    <section id="regions" class="py-16 sm:py-24 bg-surface">
+        <div class="container mx-auto px-4 sm:px-6">
+            <div class="text-center mb-8 sm:mb-12">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-black mb-3">🇺🇿 <span
+                        class="grad-text">O'zbekiston</span> bo'ylab</h2>
+                <p class="text-white/50 text-sm sm:text-base">14 viloyat va 210+ tuman — barcha maktab o'quvchi va
+                    o'qituvchilari uchun</p>
+                <div class="w-14 h-1 bg-primary rounded-full mx-auto mt-3"></div>
+            </div>
+
+            <!-- Search -->
+            <div class="max-w-sm mx-auto mb-6">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-white/30 text-sm"></i>
+                    <input type="text" id="regionSearch" placeholder="Viloyat yoki tuman qidiring..."
+                        class="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm outline-none focus:border-primary transition-colors text-white placeholder-white/30">
+                </div>
+            </div>
+
+            <!-- Regions grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-3 mb-6"
+                id="regionsGrid">
+            </div>
+
+            <!-- Districts panel -->
+            <div id="districtsPanel" class="hidden">
+                <div class="glass rounded-2xl p-4 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 id="districtTitle" class="font-bold text-base sm:text-lg"></h3>
+                        <button onclick="closeDistricts()" class="btn-back"
+                            style="min-width:80px;height:2.2rem;font-size:12px;padding-left:2.8rem;">
+                            <span class="slider" style="height:1.8rem;width:1.8rem;"><i
+                                    class="fas fa-arrow-left text-white text-xs"></i></span>
+                            <span>Orqaga</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2" id="districtsList"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ HOW IT WORKS ══ -->
+    <section class="py-16 sm:py-20">
+        <div class="container mx-auto px-4 sm:px-6">
+            <div class="text-center mb-10 sm:mb-14">
+                <h2 class="text-2xl sm:text-3xl font-black mb-2">Qanday <span class="grad-text">boshlash</span> kerak?
+                </h2>
+                <p class="text-white/50 text-sm">Bir necha qadam ichida platformaga kirish</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 max-w-3xl mx-auto">
+                <div class="text-center">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-2xl mx-auto mb-4 animate-float">
+                        🤖</div>
+                    <div class="text-xs font-bold text-primary uppercase tracking-widest mb-1">1-qadam</div>
+                    <div class="font-bold text-sm sm:text-base mb-2">Botga yozing</div>
+                    <p class="text-white/40 text-xs sm:text-sm">@FlowSafeGarant_bot botiga /start yuboring</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-secondary/15 border border-secondary/30 flex items-center justify-center text-2xl mx-auto mb-4 animate-float"
+                        style="animation-delay:1s">📋</div>
+                    <div class="text-xs font-bold text-secondary uppercase tracking-widest mb-1">2-qadam</div>
+                    <div class="font-bold text-sm sm:text-base mb-2">Ro'yxatdan o'ting</div>
+                    <p class="text-white/40 text-xs sm:text-sm">O'quvchi yoki o'qituvchi sifatida ma'lumot qoldiring</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center text-2xl mx-auto mb-4 animate-float"
+                        style="animation-delay:2s">🚀</div>
+                    <div class="text-xs font-bold text-accent uppercase tracking-widest mb-1">3-qadam</div>
+                    <div class="font-bold text-sm sm:text-base mb-2">Platformaga kiring</div>
+                    <p class="text-white/40 text-xs sm:text-sm">Bot orqali bir tugma bilan platformaga kiring</p>
+                </div>
+            </div>
+            <div class="text-center mt-10">
+                <a href="https://t.me/FlowSafeGarant_bot" target="_blank" class="btn-forward" style="font-size:15px;">
+                    <i class="fab fa-telegram-plane mr-1"></i> Hoziroq boshlash
+                    <span class="icon">
+                        <svg viewBox="0 0 1024 1024" fill="currentColor">
+                            <path d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z" />
+                            <path
+                                d="m786.752 512-265.408 265.344a32 32 0 0 0 45.312 45.312l288-288a32 32 0 0 0 0-45.312l-288-288a32 32 0 1 0-45.312 45.312L786.752 512z" />
+                        </svg>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══ Login Modal ══ -->
+    <div id="loginModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-xl z-[100] hidden items-center justify-center p-4">
+        <div
+            class="bg-dark border border-white/10 rounded-3xl w-full max-w-[340px] overflow-hidden relative shadow-2xl animate-slide-up">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-5">
+                    <h2 id="modalTitle" class="text-xl font-black">Tizimga kirish</h2>
+                    <button onclick="closeLoginModal()"
+                        class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/50 hover:text-white transition-all text-lg">&times;</button>
+                </div>
+
+                <!-- ★ PRIMARY: Telegram Button -->
+                <button onclick="loginViaTelegram()" id="tgLoginBtn"
+                    class="w-full flex items-center justify-center gap-3 py-3.5 rounded-2xl font-bold text-sm mb-2 transition-all active:scale-95"
+                    style="background:linear-gradient(135deg,#229ED9,#1a7bc4);color:white;box-shadow:0 8px 24px rgba(34,158,217,0.3);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+                        <path
+                            d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.247l-2.012 9.485c-.148.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.875.736z" />
+                    </svg>
+                    <span>🚀 Telegram orqali kirish</span>
+                </button>
+                <p id="tgLoginHint" class="text-center text-white/35 text-[11px] mb-4">Bot orqali ro'yxatdan o'tganlar
+                    uchun</p>
+
+                <!-- Divider -->
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="flex-1 h-px bg-white/8"></div>
+                    <span id="orText" class="text-white/30 text-[11px] font-bold whitespace-nowrap">yoki
+                        o'qituvchi/admin uchun</span>
+                    <div class="flex-1 h-px bg-white/8"></div>
+                </div>
+
+                <!-- SECONDARY: Password Login (for teachers) -->
+                <div class="space-y-2.5 mb-4">
+                    <input type="text" id="loginEmail"
+                        class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-primary transition-colors text-sm font-medium text-white"
+                        placeholder="Username (teacher_XXXXXXX)">
+                    <input type="password" id="loginPassword"
+                        class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 outline-none focus:border-primary transition-colors text-sm font-medium text-white"
+                        placeholder="Parol">
+                    <button id="loginSubmitBtn" onclick="handleAuth()" class="btn-forward w-full justify-center"
+                        style="height:2.8em;font-size:14px;">
+                        <span id="btnText">Kirish</span>
+                        <i id="btnSpinner" class="fas fa-spinner fa-spin hidden ml-2"></i>
+                        <span class="icon">
+                            <svg viewBox="0 0 1024 1024" fill="currentColor">
+                                <path d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z" />
+                                <path
+                                    d="m786.752 512-265.408 265.344a32 32 0 0 0 45.312 45.312l288-288a32 32 0 0 0 0-45.312l-288-288a32 32 0 1 0-45.312 45.312L786.752 512z" />
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-white/35 text-[11px] leading-relaxed">
+                        Hisobingiz yo'qmi?
+                        <a href="https://t.me/FlowSafeGarant_bot" target="_blank"
+                            class="text-[#229ED9] font-bold hover:underline">@FlowSafeGarant_bot</a>
+                        ga /start yuboring
+                    </p>
+                </div>
+            </div>
+            <div class="absolute -top-8 -right-8 w-20 h-20 bg-primary/20 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-8 -left-8 w-20 h-20 bg-[#229ED9]/15 rounded-full blur-2xl"></div>
         </div>
     </div>
 
-    <footer style="padding: 100px 48px; background: rgba(10,10,25,0.9); border-top: 1px solid var(--border);">
-        <div
-            style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center;">
-            <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 16px;">Professional Qo'llab-quvvatlash</h2>
-            <p style="color: var(--text-secondary); margin-bottom: 40px; font-size: 17px; max-width: 500px;">Precise
-                platformasi xavfsizlik va xalqaro miqyosdagi ta'lim sifatini birinchi o'ringa qo'yadi.</p>
 
-            <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-bottom: 60px;">
-                <a href="#" onclick="showInfo('support')" class="btn btn-primary" style="padding: 14px 40px;">Global
-                    Support</a>
-                <a href="#" onclick="showInfo('privacy')" class="btn btn-ghost" style="padding: 14px 40px;">Maxfiylik
-                    Siyosati</a>
+
+    <!-- ══ FOOTER ══ -->
+    <footer class="pt-12 pb-8 bg-surface">
+        <div class="footer-line mb-10"></div>
+        <div class="container mx-auto px-6 text-center">
+            <div class="flex items-center justify-center gap-2.5 mb-5">
+                <div
+                    class="w-9 h-9 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                    <span class="text-white font-black text-lg">P</span>
+                </div>
+                <span class="text-xl font-black">Precise<span class="text-primary">.</span></span>
             </div>
-
-            <div
-                style="font-size: 14px; color: var(--text-secondary); border-top: 1px solid var(--border); width: 100%; padding-top: 40px;">
-                &copy; 2026 Precise Education Technologies. Barcha huquqlar himoyalangan.
+            <p class="text-white/30 text-xs sm:text-sm max-w-xs mx-auto mb-6 leading-relaxed">
+                O'zbekiston bo'ylab barcha maktab o'quvchi va o'qituvchilari uchun zamonaviy ta'lim platformasi.
+            </p>
+            <div class="flex justify-center gap-5 mb-6">
+                <a href="https://t.me/FlowSafeGarant_bot" target="_blank"
+                    class="w-9 h-9 rounded-xl bg-white/5 hover:bg-primary/20 flex items-center justify-center text-white/40 hover:text-primary transition-all"><i
+                        class="fab fa-telegram-plane"></i></a>
+                <a href="#"
+                    class="w-9 h-9 rounded-xl bg-white/5 hover:bg-pink-500/20 flex items-center justify-center text-white/40 hover:text-pink-400 transition-all"><i
+                        class="fab fa-instagram"></i></a>
+                <a href="#"
+                    class="w-9 h-9 rounded-xl bg-white/5 hover:bg-red-500/20 flex items-center justify-center text-white/40 hover:text-red-400 transition-all"><i
+                        class="fab fa-youtube"></i></a>
+            </div>
+            <div class="text-[10px] text-white/15 font-bold uppercase tracking-widest">
+                &copy; 2026 PRECISE INTERNATIONAL. Barcha huquqlar himoyalangan.
             </div>
         </div>
     </footer>
 
     <script>
-        function checkAuth(e) {
-            if (e) e.preventDefault();
-            const token = localStorage.getItem('precise_token');
-            window.location.href = token ? 'dashboard.html' : 'auth.html';
+        // ── Regions Data ───────────────────────────────────────────────────────────────
+        const REGIONS = [
+            { name: "Toshkent sh.", flag: "🏙", districts: ["Bektemir", "Chilonzor", "Hamza", "Mirzo Ulug'bek", "Mirobod", "Sergeli", "Shayxontohur", "Olmazor", "Uchtepa", "Yakkasaroy", "Yashnaobod", "Yunusobod"] },
+            { name: "Toshkent vil.", flag: "🌳", districts: ["Angren", "Bekobod", "Bo'ka", "Bo'stonliq", "Chinoz", "Ohangaron", "Oqqo'rg'on", "Parkent", "Piskent", "Qibray", "Toshloq", "Yuqorichirchiq", "O'rtachirchiq", "Zangiota"] },
+            { name: "Samarqand", flag: "🕌", districts: ["Samarqand sh.", "Bulung'ur", "Ishtixon", "Jomboy", "Kattaqo'rg'on", "Narpay", "Nurobod", "Oqdaryo", "Paxtachi", "Pastdog'il", "Payariq", "Toyloq", "Urgut"] },
+            { name: "Farg'ona", flag: "🍑", districts: ["Farg'ona sh.", "Oltiariq", "Beshariq", "Bog'dod", "Buvayda", "Dang'ara", "Furqat", "Hamza", "Margilan sh.", "Qo'qon sh.", "Quva", "Rishton", "So'x", "Toshloq", "Uchko'prik", "O'zbekiston", "Yozyovon"] },
+            { name: "Andijon", flag: "🌾", districts: ["Andijon sh.", "Asaka", "Baliqchi", "Bo'z", "Buloqboshi", "Hojaobod", "Izboskan", "Jalolquduq", "Xo'jaobod", "Ko'hna", "Marhamat", "Oltinko'l", "Paxtaobod", "Qo'rg'ontepa", "Shahrixon", "Ulug'nor"] },
+            { name: "Namangan", flag: "🌺", districts: ["Namangan sh.", "Chortoq", "Chust", "Kosonsoy", "Mingbuloq", "Namangan", "Norin", "Pop", "To'raqo'rg'on", "Uychi", "Yangiqo'rg'on"] },
+            { name: "Buxoro", flag: "🏺", districts: ["Buxoro sh.", "Gijduvon", "Jondor", "Kogon sh.", "Qorakol", "Qorovulbozor", "Ko'hna", "Olot", "Peshku", "Romitan", "Shofirkon", "Vobkent"] },
+            { name: "Xorazm", flag: "⛲", districts: ["Urganch sh.", "Bog'ot", "Gurlan", "Hazorasp", "Xiva sh.", "Xonqa", "Shovot", "Tuproqqal'a", "Yangiariq", "Yangibozor"] },
+            { name: "Qashqadaryo", flag: "🏔", districts: ["Qarshi sh.", "Chiroqchi", "Dehqonobod", "G'uzor", "Kamashi", "Kasbi", "Kitob", "Ko'kdala", "Mirishkor", "Muborak", "Nishon", "Qamashi", "Shahrisabz sh.", "Yakkabog'"] },
+            { name: "Surxondaryo", flag: "🌄", districts: ["Termiz sh.", "Angor", "Bandixon", "Boysun", "Denov", "Jarqo'rg'on", "Muzrabot", "Oltinsoy", "Qiziriq", "Qumqo'rg'on", "Sariosiyo", "Sherobod", "Sho'rchi", "Uzun"] },
+            { name: "Jizzax", flag: "🌻", districts: ["Jizzax sh.", "Arnasoy", "Baxmal", "Do'stlik", "Forish", "G'allaorol", "Mirzacho'l", "Paxtakor", "Sharof Rashidov", "Yangiobod", "Zafarobod", "Zarbdor", "Ziyodinov"] },
+            { name: "Sirdaryo", flag: "💧", districts: ["Guliston sh.", "Boyovut", "Mirzaobod", "Oqoltin", "Sardoba", "Sayxunobod", "Shirin sh.", "Xovos"] },
+            { name: "Navoiy", flag: "💎", districts: ["Navoiy sh.", "Karmana", "Konimex", "Navbahor", "Nurota", "Qiziltepa", "Tomdi", "Uchquduq", "Xatirchi", "Zarafshon sh."] },
+            { name: "Qoraqalpog'iston", flag: "🏜", districts: ["Nukus sh.", "Amudaryo", "Beruniy", "Chimboy", "Ellikkala", "Kegeyli", "Mo'ynoq", "Nukus", "Qo'ng'irot", "Qanliko'l", "Shumanay", "Taxtako'pir", "Tortkol", "Xo'jayli"] }
+        ];
+
+        let activeRegionIdx = null;
+
+        function renderRegions(filter = '') {
+            const grid = document.getElementById('regionsGrid');
+            const fl = filter.toLowerCase();
+            grid.innerHTML = REGIONS.map((r, i) => {
+                if (fl && !r.name.toLowerCase().includes(fl) && !r.districts.some(d => d.toLowerCase().includes(fl))) return '';
+                return `<div class="region-card ${activeRegionIdx === i ? 'active' : ''}" onclick="showDistricts(${i})">
+            <div class="text-2xl mb-1">${r.flag}</div>
+            <div class="font-bold text-xs sm:text-sm leading-tight">${r.name}</div>
+            <div class="text-white/35 text-[10px] mt-0.5">${r.districts.length} tuman</div>
+        </div>`;
+            }).join('');
         }
 
-        function showFeature(type) {
-            let content = '';
-            if (type === 'baraban') content = `<h3>🎢 Interaktiv Baraban</h3><p>O'zbekiston va xalqaro metodikalarni birlashtirgan holda, dars davomida o'quvchilarni tasodifiy tahlil qilish vositasi. AI integratsiyasi orqali har bir aylanishda bilim darajasiga mos savollar beradi.</p>`;
-            if (type === 'webrtc') content = `<h3>📹 WebRTC Video Dars</h3><p>Eng ilg'or muloqot texnologiyalari orqali kechikishlarsiz video qo'ng'iroqlar. Xavfsizlik bo'yicha global standartlarga javob beruvchi end-to-end shifrlash qo'llanilgan.</p>`;
-            if (type === 'ai') content = `<h3>🤖 AI Dars Generatori</h3><p>Groq va GPT-4 texnologiyalari yordamida o'qituvchi ishini 70%ga avtomatlashtiradi. Dars rejalari, imtihon materiallari va kreativ savollar bir necha soniyada tayyor bo'ladi.</p>`;
-
-            document.getElementById('modalContent').innerHTML = content;
-            document.getElementById('infoModal').style.display = 'flex';
+        function showDistricts(idx) {
+            activeRegionIdx = idx;
+            renderRegions(document.getElementById('regionSearch').value);
+            const r = REGIONS[idx];
+            document.getElementById('districtTitle').textContent = `${r.flag} ${r.name} — Tumanlar`;
+            document.getElementById('districtsList').innerHTML = r.districts.map(d =>
+                `<div class="glass-light rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold cursor-pointer hover:border-primary hover:text-primary transition-all border border-white/5">${d}</div>`
+            ).join('');
+            const panel = document.getElementById('districtsPanel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        function showInfo(topic) {
-            let content = '';
-            if (topic === 'privacy') content = `<h3>🛡️ Maxfiylik Siyosati</h3><p>Biz foydalanuvchilarning ma'lumotlarini GDPR va xalqaro xavfsizlik talablari darajasida himoya qilamiz. Hamma ma'lumotlar shifrlangan holatda saqlanadi va uchinchi shaxslarga berilmaydi.</p>`;
-            if (topic === 'support') content = `<h3>📞 Mijozlarni Qo'llab-quvvatlash</h3><p>Agar sizda savollar yoki texnik muammolar bo'lsa, bizning global jamoamiz 24/7 rejimida yordamga tayyor. Telegram bot yoki platforma ichidagi chat orqali biz bilan bog'laning.</p>`;
-
-            document.getElementById('modalContent').innerHTML = content;
-            document.getElementById('infoModal').style.display = 'flex';
+        function closeDistricts() {
+            activeRegionIdx = null;
+            document.getElementById('districtsPanel').classList.add('hidden');
+            renderRegions(document.getElementById('regionSearch').value);
         }
 
-        function closeModal() {
-            document.getElementById('infoModal').style.display = 'none';
-        }
+        document.getElementById('regionSearch').addEventListener('input', function () {
+            renderRegions(this.value);
+            if (this.value) document.getElementById('districtsPanel').classList.add('hidden');
+        });
 
-        window.onclick = function (event) {
-            let modal = document.getElementById('infoModal');
-            if (event.target == modal) closeModal();
-        }
+        renderRegions();
+
+        // ── Ripple on all ripple-effect elements ──────────────────────────────────────
+        document.querySelectorAll('.ripple-effect').forEach(el => {
+            el.addEventListener('click', function (e) {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left - 10;
+                const y = e.clientY - rect.top - 10;
+                const ripple = document.createElement('div');
+                ripple.style.cssText = `position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(124,58,237,0.3);left:${x}px;top:${y}px;transform:scale(0);animation:ripple 0.6s linear;pointer-events:none;`;
+                el.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 700);
+            });
+        });
     </script>
+    <script src="/static/landing_v2.js?v=203"></script>
 </body>
 
 </html>

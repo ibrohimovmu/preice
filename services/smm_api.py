@@ -11,7 +11,8 @@ class SMMPanelAPI:
     def __init__(self, api_url: str, api_key: str):
         self.url = api_url
         self.key = api_key
-        print(f"SMM API Init: url={api_url}, key={api_key[:8]}...", flush=True)
+        key_display = (api_key[:8] + "...") if api_key else "None"
+        print(f"SMM API Init: url={api_url}, key={key_display}", flush=True)
 
     @classmethod
     async def get_session(cls) -> aiohttp.ClientSession:

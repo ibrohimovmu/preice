@@ -145,10 +145,17 @@ class Database:
             print(f"Supabase Error (get_classrooms): {e}")
             return []
 
-    async def create_classroom(self, teacher_id: int, name: str, subject: str, code: str) -> bool:
+    async def create_classroom(self, teacher_id: int, name: str, subject: str, code: str, teacher_username: Optional[str] = None) -> bool:
         try:
             client = await self.get_client()
-            data = {"teacher_id": teacher_id, "name": name, "subject": subject, "invite_code": code}
+            
+            # Use username to find real ID if provided (more reliable than local ID)
+            real_id = teacher_id
+            if teacher_username:
+                u_res = await client.table("platform_users").select("id").eq("username", teacher_username).execute()
+                if u_res.data: real_id = u_res.data[0]['id']
+            
+            data = {"teacher_id": real_id, "name": name, "subject": subject, "invite_code": code}
             await client.table("platform_classrooms").insert(data).execute()
             return True
         except Exception as e:

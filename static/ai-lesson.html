@@ -140,11 +140,16 @@
 
         <main class="main-content">
             <header class="page-header">
-                <div>
-                    <h1 class="page-title">AI Dars Generatori <i data-lucide="sparkles"
-                            style="color: var(--primary-light);"></i></h1>
-                    <p class="page-subtitle">Llama-3.3 va YouTube API yordamida professional dars materiallarini
-                        yarating.</p>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <button onclick="window.history.back()" class="btn btn-ghost btn-sm">
+                        <i data-lucide="arrow-left" style="width: 18px;"></i> Orqaga
+                    </button>
+                    <div>
+                        <h1 class="page-title">AI Dars Generatori <i data-lucide="sparkles"
+                                style="color: var(--primary-light);"></i></h1>
+                        <p class="page-subtitle">Llama-3.3 va YouTube API yordamida professional dars materiallarini
+                            yarating.</p>
+                    </div>
                 </div>
             </header>
 
@@ -204,7 +209,7 @@
     <script>
         lucide.createIcons();
         const token = localStorage.getItem('precise_token');
-        if (!token) window.location.href = 'auth.html';
+        if (!token) window.location.href = 'index.html';
 
         function switchTab(tabId, el) {
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -232,6 +237,8 @@
                     body: JSON.stringify({ topic, subject, language: 'uz' })
                 });
                 const planData = await resPlan.json();
+                if (!resPlan.ok) throw new Error(planData.detail || "AI dars rejasini yarata olmadi");
+                
                 document.getElementById('aiPlanOutput').innerHTML = marked.parse(planData.data.lesson);
 
                 // 2. YouTube Search
@@ -239,23 +246,28 @@
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const vidData = await resVid.json();
-
-                document.getElementById('ytOutput').innerHTML = vidData.data.map(v => `
-                    <div class="youtube-card">
-                        <img src="${v.thumbnail || 'https://via.placeholder.com/160x90'}" class="youtube-thumb">
-                        <div class="youtube-info">
-                            <div class="youtube-title">${v.title}</div>
-                            <div class="youtube-meta">${v.channel || ''}</div>
-                            <a href="${v.embed_url}" target="_blank" class="btn btn-ghost btn-sm" style="margin-top:10px;">Ko'rish</a>
+                if (resVid.ok && vidData.data) {
+                    document.getElementById('ytOutput').innerHTML = vidData.data.map(v => `
+                        <div class="youtube-card">
+                            <img src="${v.thumbnail || 'https://via.placeholder.com/160x90'}" class="youtube-thumb">
+                            <div class="youtube-info">
+                                <div class="youtube-title">${v.title}</div>
+                                <div class="youtube-meta">${v.channel || ''}</div>
+                                <a href="${v.embed_url}" target="_blank" class="btn btn-primary btn-sm" style="margin-top:10px;">Darsni ko'rish</a>
+                            </div>
                         </div>
-                    </div>
-                `).join('') || '<p style="text-align:center;">Video topilmadi</p>';
+                    `).join('') || '<p style="text-align:center; padding: 20px;">Video topilmadi</p>';
+                }
 
                 showToast("Dars materiallari tayyorlandi!");
+                // Auto switch to plan tab set already, maybe user wants to see plan first, 
+                // but let's make sure the YT tab is populated.
                 lucide.createIcons();
             } catch (e) {
                 console.error(e);
-                showToast("Xatolik yuz berdi", "error");
+                let msg = "Xatolik yuz berdi";
+                if (e.message) msg = e.message;
+                showToast(msg, "error");
             } finally {
                 genBtn.disabled = false;
                 loading.style.display = 'none';

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precise Pro - Advanced Online Education</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#7C3AED", // Matching current site (Purple)
+                        secondary: "#06B6D4", // Matching current site (Cyan)
+                        accent: "#F59E0B",
+                        dark: "#0A0A1A", // Matching current site
+                        light: "#F9FAFB"
+                    },
+                    fontFamily: {
+                        'outfit': ['Outfit', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.7s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(20px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #0A0A1A 0%, #1A0A35 100%);
+        }
+
+        .btn-hover-effect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(124, 58, 237, 0.15);
+        }
+
+        .role-btn.active {
+            border-color: #7C3AED;
+            background: rgba(124, 58, 237, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-dark text-white min-h-screen overflow-x-hidden">
+    <!-- Navbar -->
+    <header class="sticky top-0 z-50 glass-effect border-b border-white/5">
+        <nav class="container mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 group cursor-pointer">
+                <div
+                    class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                    <span class="text-white font-black text-xl">P</span>
+                </div>
+                <span class="text-2xl font-bold tracking-tight">Precise<span class="text-primary">.</span></span>
+            </div>
+
+            <div class="hidden lg:flex items-center space-x-8">
+                <a href="#features" class="nav-link hover:text-primary transition-colors opa90"
+                    data-t="features">Imkoniyatlar</a>
+                <a href="#courses" class="nav-link hover:text-primary transition-colors opa90"
+                    data-t="courses">Kurslar</a>
+                <a href="#live" class="nav-link hover:text-primary transition-colors opa90" data-t="live_classes">Jonli
+                    Darslar</a>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <select id="langSwitch"
+                    class="bg-transparent border-none text-sm font-semibold cursor-pointer outline-none hover:text-primary transition-colors mr-2">
+                    <option value="uz" class="bg-dark">UZ</option>
+                    <option value="en" class="bg-dark">EN</option>
+                </select>
+                <button onclick="openLoginModal()"
+                    class="text-sm font-bold bg-white/5 hover:bg-white/10 px-6 py-2.5 rounded-xl border border-white/10 transition-all"
+                    data-t="sign_in">Kirish</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="relative pt-24 pb-32 overflow-hidden gradient-bg">
+        <div class="container mx-auto px-6 text-center z-10 relative">
+            <div
+                class="inline-block px-4 py-1.5 mb-8 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold tracking-widest uppercase animate-slide-up">
+                Global Ed-Tech Standard 🌍
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight max-w-5xl mx-auto animate-fade-in"
+                data-t="hero_title">
+                <span class="text-primary">Precise</span> Kelajak Ta'limi.
+            </h1>
+            <p class="text-lg md:text-xl text-white/60 mb-12 max-w-2xl mx-auto leading-relaxed" data-t="hero_desc">
+                Professional ta'lim ekotizimi: Sun'iy intellekt, xavfsiz WebRTC video darslar va xalqaro standartdagi
+                interaktiv vositalar.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="https://t.me/FlowSafeGarant_bot" target="_blank"
+                    class="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white px-10 py-4 rounded-2xl font-bold text-lg shadow-lg shadow-primary/30 transition-all btn-hover-effect flex items-center justify-center">
+                    <i class="fab fa-telegram-plane mr-3 text-xl"></i>
+                    <span data-t="start_teaching">O'qituvchi bo'lish</span>
+                </a>
+                <button onclick="openLoginModal()"
+                    class="w-full sm:w-auto glass-effect px-10 py-4 rounded-2xl font-bold text-lg hover:bg-white/10 transition-all flex items-center justify-center">
+                    <i class="fas fa-graduation-cap mr-3 text-xl"></i>
+                    <span data-t="join_student">O'quvchi bo'lish</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Abstract Shapes -->
+        <div class="absolute top-0 left-0 w-full h-full pointer-events-none opacity-20">
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary rounded-full blur-[120px] animate-pulse-slow">
+            </div>
+            <div
+                class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary rounded-full blur-[120px] animate-pulse-slow">
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="py-24 bg-dark">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col items-center mb-16">
+                <h2 class="text-4xl font-bold mb-4" data-t="features_title">Platforma Imkoniyatlari</h2>
+                <div class="w-20 h-1.5 bg-primary rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="card-hover glass-effect p-8 rounded-3xl border border-white/5 group cursor-pointer">
+                    <div
+                        class="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary text-3xl mb-8 group-hover:bg-primary group-hover:text-white transition-all">
+                        <i class="fas fa-circle-notch"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Interaktiv Baraban</h3>
+                    <p class="text-white/50 leading-relaxed font-light">Xalqaro o'yin metodikasi asosida o'quvchilarni
+                        jalb qilish va AI yordamida dinamik savollar yaratish.</p>
+                </div>
+                <div class="card-hover glass-effect p-8 rounded-3xl border border-white/5 group cursor-pointer">
+                    <div
+                        class="w-16 h-16 bg-secondary/10 rounded-2xl flex items-center justify-center text-secondary text-3xl mb-8 group-hover:bg-secondary group-hover:text-white transition-all">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">WebRTC Video Connect</h3>
+                    <p class="text-white/50 leading-relaxed font-light">End-to-end shifrlangan yuqori sifatli video
+                        muloqot, ekran ulashish va masofaviy boshqaruv tizimi.</p>
+                </div>
+                <div class="card-hover glass-effect p-8 rounded-3xl border border-white/5 group cursor-pointer">
+                    <div
+                        class="w-16 h-16 bg-accent/10 rounded-2xl flex items-center justify-center text-accent text-3xl mb-8 group-hover:bg-accent group-hover:text-white transition-all">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">Enterprise AI Agent</h3>
+                    <p class="text-white/50 leading-relaxed font-light">GPT-4o yordamida har bir o'quvchining bilim
+                        darajasini tahlil qilish va individual rejalashtirish.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal"
+        class="fixed inset-0 bg-black/80 backdrop-blur-xl z-[100] hidden items-center justify-center p-6">
+        <div
+            class="bg-dark/90 border border-white/10 rounded-[32px] w-full max-w-md overflow-hidden relative shadow-2xl animate-slide-up">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 id="modalTitle" class="text-3xl font-bold tracking-tight" data-t="login_welcome">Xush Kelibsiz
+                    </h2>
+                    <button onclick="closeLoginModal()"
+                        class="text-white/40 hover:text-white text-3xl transition-colors">&times;</button>
+                </div>
+
+                <div class="mb-8">
+                    <div class="text-sm font-semibold text-white/50 mb-4 ml-1" data-t="select_role">Rolni Tanlang:</div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="selectRole('teacher')" id="roleTeacher"
+                            class="role-btn p-5 border-2 border-white/5 rounded-2xl flex flex-col items-center gap-3 transition-all hover:border-primary/50">
+                            <i class="fas fa-chalkboard-teacher text-3xl text-primary"></i>
+                            <span class="font-bold text-sm" data-t="teacher">O'qituvchi</span>
+                        </button>
+                        <button onclick="selectRole('student')" id="roleStudent"
+                            class="role-btn p-5 border-2 border-white/5 rounded-2xl flex flex-col items-center gap-3 transition-all hover:border-secondary/50">
+                            <i class="fas fa-user-graduate text-3xl text-secondary"></i>
+                            <span class="font-bold text-sm" data-t="student">O'quvchi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div id="nameWrap" class="hidden">
+                        <input type="text" id="fullName"
+                            class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-primary transition-colors font-medium"
+                            placeholder="To'liq ismingiz">
+                    </div>
+                    <div>
+                        <input type="email" id="loginEmail"
+                            class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-primary transition-colors font-medium"
+                            placeholder="Email manzili">
+                    </div>
+                    <div>
+                        <input type="password" id="loginPassword"
+                            class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-primary transition-colors font-medium"
+                            placeholder="Parol">
+                    </div>
+                    <button id="loginSubmitBtn" onclick="handleAuth()"
+                        class="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-primary/20 transition-all btn-hover-effect">
+                        <span id="btnText" data-t="sign_in">Kirish</span>
+                        <i id="btnSpinner" class="fas fa-spinner fa-spin hidden ml-2"></i>
+                    </button>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <p class="text-white/50 text-sm">
+                        <span id="modeToggleText" data-t="no_account">Hisobingiz yo'qmi?</span>
+                        <a href="#" id="modeLink" onclick="toggleAuthMode(); return false;"
+                            class="text-primary font-bold ml-1 hover:underline" data-t="sign_up">Ro'yxatdan o'tish</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Glow side decorators -->
+            <div class="absolute -top-10 -right-10 w-24 h-24 bg-primary/20 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-10 -left-10 w-24 h-24 bg-secondary/20 rounded-full blur-2xl"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-16 border-t border-white/5 bg-dark">
+        <div class="container mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-3 mb-8">
+                <div
+                    class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                    <span class="text-white font-black text-xl">P</span>
+                </div>
+                <span class="text-2xl font-bold">Precise<span class="text-primary">.</span></span>
+            </div>
+            <p class="text-white/40 max-w-sm mx-auto text-sm leading-relaxed" data-t="footer_desc">
+                Revolutionizing online education with AI-powered tools and real-time collaboration. Global Ed-Tech
+                Standard.
+            </p>
+            <div class="mt-8 flex justify-center space-x-6">
+                <a href="#" class="text-white/40 hover:text-white transition-colors"><i
+                        class="fab fa-telegram-plane"></i></a>
+                <a href="#" class="text-white/40 hover:text-white transition-colors"><i
+                        class="fab fa-instagram"></i></a>
+                <a href="#" class="text-white/40 hover:text-white transition-colors"><i class="fab fa-youtube"></i></a>
+            </div>
+            <div class="mt-12 text-xs text-white/20 font-bold uppercase tracking-widest">
+                &copy; 2026 PRECISE INTERNATIONAL. Barcha huquqlar himoyalangan.
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/landing_v2.js"></script>
+</body>
+
+</html>

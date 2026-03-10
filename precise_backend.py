@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from passlib.context import CryptContext
+from utils.crypto import hash_pw, check_pw
 from datetime import datetime, timedelta
 from jose import JWTError, jwt
 from fastapi import FastAPI, HTTPException, Depends, status
@@ -17,7 +17,7 @@ SECRET_KEY = os.getenv("JWT_SECRET", "super-secret-precise-key-888")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7 # 1 hafta
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# pwd_context removed, using utils.crypto
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login")
 
 # Database Path

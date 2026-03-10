@@ -101,6 +101,38 @@
 <body>
     <div class="bg-mesh"></div>
 
+        /* Mobile header */
+        .mobile-header { display: none; }
+        @media(max-width:768px) {
+            .mobile-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--bg-surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+            .sidebar { position: fixed; left: -280px; top: 0; height: 100vh; z-index: 200; transition: left 0.3s ease; box-shadow: 4px 0 30px rgba(0,0,0,0.5); }
+            .sidebar.open { left: 0; }
+            .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 199; }
+            .sidebar-overlay.open { display: block; }
+            .main-content { padding-top: 0; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-mesh"></div>
+
+    <!-- Mobile header -->
+    <div class="mobile-header">
+        <div style="display:flex;align-items:center;gap:10px">
+            <button onclick="window.history.back()" style="background:none;border:none;color:var(--text-secondary);padding:4px">
+                <i data-lucide="arrow-left" style="width:22px;height:22px"></i>
+            </button>
+            <div class="sidebar-logo-icon" style="width:32px;height:32px;font-size:14px">P</div>
+            <span style="font-weight:800">Precise.</span>
+        </div>
+        <button onclick="toggleSidebar()" style="background:none;border:none;color:var(--text-primary);padding:4px">
+            <i data-lucide="menu" style="width:24px;height:24px"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
     <div class="app-layout">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-logo">
@@ -119,9 +151,14 @@
                 </div>
                 <div class="nav-section">
                     <div class="nav-section-label">Asboblar</div>
-                    <a href="ai-lesson.html" class="nav-item"><i data-lucide="sparkles" class="nav-icon"></i> AI
-                        Dars</a>
-                    <a href="spin.html" class="nav-item"><i data-lucide="dices" class="nav-icon"></i> Baraban</a>
+                    <a href="ai-lesson.html" class="nav-item" id="aiToolNav"><i data-lucide="sparkles"
+                            class="nav-icon"></i> AI Dars tayyorlash</a>
+                    <a href="spin.html" class="nav-item"><i data-lucide="dices" class="nav-icon"></i> Baraban o'yini</a>
+                </div>
+                <div class="nav-section" id="adminNav" style="display:none">
+                    <div class="nav-section-label">Admin</div>
+                    <a href="admin.html" class="nav-item">
+                        <i data-lucide="shield" class="nav-icon"></i> Admin panel</a>
                 </div>
             </nav>
             <div class="sidebar-footer">
@@ -140,9 +177,12 @@
 
         <main class="main-content">
             <div class="page-header animate-fadeIn">
-                <div>
-                    <h1 class="page-title">Mening Profilim</h1>
-                    <p class="page-subtitle">Ma'lumotlarni yangilash va statistika</p>
+                <div style="display:flex;align-items:center;gap:16px">
+                    <button onclick="window.history.back()" class="btn btn-ghost btn-sm sm:hidden"><i data-lucide="arrow-left"></i></button>
+                    <div>
+                        <h1 class="page-title">Mening Profilim</h1>
+                        <p class="page-subtitle">Ma'lumotlarni yangilash va statistika</p>
+                    </div>
                 </div>
             </div>
 
@@ -227,7 +267,7 @@
     <script>
         lucide.createIcons();
         const token = localStorage.getItem('precise_token');
-        if (!token) window.location.href = 'auth.html';
+        if (!token) window.location.href = 'index.html';
 
         let me = null;
 
@@ -258,6 +298,15 @@
             document.getElementById('profileCreated').innerText = (me.created_at || '').substring(0, 10);
             document.getElementById('editName').value = me.full_name || '';
             document.getElementById('editBio').value = me.bio || '';
+            document.getElementById('editBio').placeholder = (me.role === 'teacher') ? "Men fizika o'qituvchisiman..." : "Men 10-sinf o'quvchisiman...";
+
+            if (me.role === 'student') {
+                const aiNav = document.getElementById('aiToolNav');
+                if (aiNav) aiNav.style.display = 'none';
+            } else {
+                const adminNav = document.getElementById('adminNav');
+                if (adminNav) adminNav.style.display = 'block';
+            }
 
             // Stats
             if (me.role === 'teacher') {
@@ -316,7 +365,12 @@
             setTimeout(() => t.remove(), 3000);
         }
 
-        function logout() { localStorage.clear(); window.location.href = 'auth.html'; }
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('open');
+        }
 
         init();
     </script>
